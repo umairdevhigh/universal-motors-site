@@ -1,0 +1,225 @@
+import { COMPANY, CURRENCIES, CURRENCY_CODES, LANGS, LANG_META, SHOW_PREVIEW_BANNER, type Lang } from '@/lib/config';
+import { countryName, fmt, getMessages, numberFmt } from '@/lib/i18n';
+import { brandName, stockLabel, vehicleName, type Crumb } from '@/lib/labels';
+import { homePath, listingPath, pathInLang, productPath, staticPath, targetPath, listVehicles, type Resolved } from '@/lib/route';
+import { abs, jsonLd } from '@/lib/seo';
+import { STOCK_COUNTRIES } from '@/data/taxonomy';
+import { TARGET_COUNTRIES } from '@/data/countries';
+import { VEHICLES, type Vehicle } from '@/data/vehicles';
+import { getExtra } from '@/lib/extra';
+import { CarArt } from './CarArt';
+import { SaveButton, SavedPanel, WhatsAppFloat, type SavedItem } from './Extras';
+import { CurrencySelect, MobileNavToggle, Price, Providers, SearchBox, StockSelector, TrackLink } from './client';
+
+const rates = Object.fromEntries(Object.entries(CURRENCIES).map(([k, v]) => [k, { rate: v.rate, symbol: v.symbol, digits: v.digits }]));
+
+export function stockOptions(lang: Lang) {
+  return STOCK_COUNTRIES.map((s) => ({
+    code: s.code,
+    label: stockLabel(lang, s.code),
+    href: listingPath(lang, { stock: s.code, filters: {} }),
+    count: VEHICLES.filter((x) => x.stockCountry === s.code && x.status !== 'sold').length
+  })).filter((o) => o.count > 0);
+}
+
+export function Shell({ lang, r, stock, children }: { lang: Lang; r: Resolved; stock: string; children: React.ReactNode }) {
+  const t = getMessages(lang);
+  return (
+    <Providers rates={rates} lang={lang}>
+      <a href="#main" className="skip">{t.common.skip}</a>
+      {SHOW_PREVIEW_BANNER && <div className="preview">{t.footer.preview}</div>}
+      <Header lang={lang} r={r} stock={stock} />
+      <main id="main">{children}</main>
+      <Footer lang={lang} />
+      <WhatsAppFloat href={`https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent(getExtra(lang).float.msg)}`} label={getExtra(lang).float.wa} />
+    </Providers>
+  );
+}
+
+function Logo({ lang }: { lang: Lang }) {
+  return (
+    <a href={homePath(lang)} className="logo" aria-label="Universal Motors">
+      <span className="logo__mark" aria-hidden="true">UM</span>
+      <span className="logo__text"><strong>Universal</strong> Motors</span>
+    </a>
+  );
+}
+
+function Header({ lang, r, stock }: { lang: Lang; r: Resolved; stock: string }) {
+  const t = getMessages(lang);
+  const e = getExtra(lang);
+  return (
+    <header className="hdr">
+      <div className="hdr__top">
+        <div className="wrap hdr__topin">
+          <TrackLink event="click_phone" href={`tel:${COMPANY.phones[0].tel}`} className="hdr__tel">{COMPANY.phones[0].display}</TrackLink>
+          <TrackLink event="click_whatsapp" href={`https://wa.me/${COMPANY.whatsapp}`} className="hdr__wa" target="_blank" rel="noopener">WhatsApp</TrackLink>
+          <span className="hdr__stock">{e.util.stock} <b>{COMPANY.totalStockLabel}</b></span>
+          <span className="hdr__stock">{e.util.prices}</span>
+          <div className="hdr__sels">
+            <StockSelector label={t.selectors.stockCountry} help={t.selectors.stockHelp} options={stockOptions(lang)} initial={stock} />
+            <CurrencySelect label={t.selectors.currency} codes={CURRENCY_CODES} />
+            <LanguageSwitcher lang={lang} r={r} />
+          </div>
+        </div>
+      </div>
+      <div className="wrap hdr__main">
+        <Logo lang={lang} />
+        <SearchBox lang={lang} stock={stock} labels={{ placeholder: t.search.placeholder, label: t.search.label, hint: t.search.hint, none: t.search.none, page: t.search.kindPage, archive: t.search.kindArchive, filter: t.search.kindFilter, listing: t.search.kindListing }} />
+        <SavedPanel t={e.saved} tc={e.cmp} labels={e.util.saved} />
+        <a className="btn btn--primary btn--sm hdr__contact" href={staticPath(lang, 'contact-us')}>{e.nav2.contact}</a>
+        <MobileNavToggle label={t.common.menu} />
+      </div>
+      <nav className="nav" aria-label="Main">
+        <div className="wrap nav__in">
+          <a href={homePath(lang)}>{e.nav2.home}</a>
+          <a href={listingPath(lang, { stock: 'japan', condition: 'used', type: 'cars', filters: {} })} className="nav__hl">{e.nav2.inventory}</a>
+          <a href={listingPath(lang, { stock: 'japan', condition: 'used', type: 'trucks', filters: {} })}>{t.nav.trucks}</a>
+          <a href={listingPath(lang, { stock: 'china', condition: 'used', type: 'machinery', filters: {} })}>{t.nav.machinery}</a>
+          <a href={`${homePath(lang)}#destinations`}>{t.nav.destinations}</a>
+          <a href={staticPath(lang, 'how-to-buy')}>{e.nav2.howToBuy}</a>
+          <a href={staticPath(lang, 'how-to-pay')}>{t.nav.howToPay}</a>
+          <a href={staticPath(lang, 'faqs')}>{t.nav.faqs}</a>
+          <a href={staticPath(lang, 'about-universal-motors')}>{e.nav2.about}</a>
+        </div>
+      </nav>
+    </header>
+  );
+}
+
+// Language switcher: links to the SAME page in the other language (report p.18). Pure HTML, no JS.
+function LanguageSwitcher({ lang, r }: { lang: Lang; r: Resolved }) {
+  const t = getMessages(lang);
+  return (
+    <details className="dd lang">
+      <summary className="dd__btn"><span className="sel__label">{t.selectors.language}</span><span>{LANG_META[lang].native}</span></summary>
+      <div className="dd__menu">
+        {LANGS.map((l) => {
+          const p = pathInLang(r, l);
+          return p ? (
+            <a key={l} href={p} hrefLang={l} lang={l} className={l === lang ? 'is-active' : ''}>{LANG_META[l].native}<span className="dd__code">{l.toUpperCase()}</span></a>
+          ) : (
+            <span key={l} className="is-disabled" title={t.selectors.notPublished} lang={l}>{LANG_META[l].native}<span className="dd__code">{l.toUpperCase()}</span></span>
+          );
+        })}
+      </div>
+    </details>
+  );
+}
+
+function Footer({ lang }: { lang: Lang }) {
+  const t = getMessages(lang);
+  const featured = ['kenya', 'tanzania', 'uganda', 'zambia', 'zimbabwe', 'jamaica', 'ghana', 'united-kingdom'];
+  return (
+    <footer className="ftr">
+      <div className="wrap ftr__grid">
+        <div>
+          <Logo lang={lang} />
+          <p className="ftr__tag">{t.footer.tagline}</p>
+          <p className="ftr__hours">{t.footer.hours}</p>
+          <ul className="ftr__contact">
+            {COMPANY.phones.slice(0, 3).map((p) => <li key={p.tel}><a href={`tel:${p.tel}`}>{p.display}</a></li>)}
+            <li><a href={`mailto:${COMPANY.email.sales}`}>{COMPANY.email.sales}</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>{t.footer.stock}</h3>
+          <ul>{stockOptions(lang).map((o) => <li key={o.code}><a href={o.href}>{o.label}</a></li>)}</ul>
+        </div>
+        <div>
+          <h3>{t.footer.destinations}</h3>
+          <ul>{featured.map((s) => { const c = TARGET_COUNTRIES.find((x) => x.slug === s)!; return <li key={s}><a href={targetPath(lang === 'en' || c.langs.includes(lang) ? lang : 'en', c)}>{countryName(lang, c.iso)}</a></li>; })}</ul>
+        </div>
+        <div>
+          <h3>{t.footer.help}</h3>
+          <ul>
+            <li><a href={staticPath(lang, 'how-to-buy')}>{t.nav.howToBuy}</a></li>
+            <li><a href={staticPath(lang, 'how-to-pay')}>{t.nav.howToPay}</a></li>
+            <li><a href={staticPath(lang, 'faqs')}>{t.nav.faqs}</a></li>
+            <li><a href={staticPath(lang, 'contact-us')}>{t.nav.contact}</a></li>
+          </ul>
+          <h3>{t.footer.company}</h3>
+          <ul>
+            <li><a href={staticPath(lang, 'about-universal-motors')}>{t.nav.about}</a></li>
+            <li><a href={staticPath(lang, 'about-universal-motors', 'company-profile')}>{t.nav.companyProfile}</a></li>
+            <li><a href={staticPath(lang, 'global-offices')}>{t.nav.offices}</a></li>
+            <li><a href={staticPath('en', 'privacy-policy')} hrefLang="en">{t.nav.privacy}</a></li>
+            <li><a href={staticPath('en', 'terms-of-service')} hrefLang="en">{t.nav.terms}</a></li>
+          </ul>
+        </div>
+      </div>
+      <div className="wrap ftr__legal">{fmt(t.footer.rights, { year: 2026 })}</div>
+    </footer>
+  );
+}
+
+// Visible, linked breadcrumbs + BreadcrumbList that matches the trail exactly (report p.11).
+export function Breadcrumbs({ lang, crumbs }: { lang: Lang; crumbs: Crumb[] }) {
+  if (!crumbs.length) return null;
+  const t = getMessages(lang);
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, ...(c.href ? { item: abs(c.href) } : {}) }))
+  };
+  return (
+    <nav className="crumbs" aria-label={t.common.breadcrumb}>
+      <ol className="wrap">
+        {crumbs.map((c, i) => (
+          <li key={i}>{c.href ? <a href={c.href}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
+        ))}
+      </ol>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)} />
+    </nav>
+  );
+}
+
+export function VehicleCard({ lang, x }: { lang: Lang; x: Vehicle }) {
+  const t = getMessages(lang);
+  const e = getExtra(lang);
+  const name = vehicleName(x);
+  const meta = [
+    x.mileageKm !== undefined ? `${numberFmt(lang, x.mileageKm)} km` : x.hours !== undefined ? `${numberFmt(lang, x.hours)} h` : null,
+    x.engineCc ? `${numberFmt(lang, x.engineCc)} cc` : null,
+    x.transmission ? (t.filters.values as Record<string, string>)[x.transmission] : null,
+    (t.filters.values as Record<string, string>)[x.fuel]
+  ].filter(Boolean);
+  const item: SavedItem = { id: x.stockId, url: productPath(lang, x), name, price: x.priceUsd, origin: stockLabel(lang, x.stockCountry), year: x.year, spec: [meta[0] as string, x.engineCc ? `${numberFmt(lang, x.engineCc)} cc` : '', x.transmission ? (t.filters.values as Record<string, string>)[x.transmission] : '', (t.filters.values as Record<string, string>)[x.fuel], (t.filters.values as Record<string, string>)[x.steering]] };
+  return (
+    <article className="vcard">
+      <SaveButton item={item} t={e.card} className="vcard__save" />
+      <a href={productPath(lang, x)} className="vcard__link">
+        <div className="vcard__img">
+          <CarArt body={x.body} colour={x.colour} label={`${name} ${x.year} – ${(t.bodies as Record<string, string>)[x.body]}`} />
+          {x.status !== 'available' && <span className={`tag tag--${x.status}`}>{x.status === 'sold' ? t.common.sold : t.common.reserved}</span>}
+          <span className="vcard__flag">{stockLabel(lang, x.stockCountry)}</span>
+          {x.status === 'available' && <span className="tag tag--used">{t.conditions[x.condition]}</span>}
+        </div>
+        <div className="vcard__body">
+          <h3>{name} <span>{x.year}</span></h3>
+          <p className="vcard__meta">{meta.join(' · ')}</p>
+          <div className="vcard__foot">
+            <Price usd={x.priceUsd} onRequest={t.common.priceOnRequest} indicativeLabel={t.common.indicative} />
+            <code className="vcard__id">{x.stockId}</code>
+          </div>
+          <span className="vcard__more">{e.card.view} →</span>
+        </div>
+      </a>
+    </article>
+  );
+}
+
+export function VehicleGrid({ lang, items }: { lang: Lang; items: Vehicle[] }) {
+  return <div className="vgrid">{items.map((x) => <VehicleCard key={x.stockId} lang={lang} x={x} />)}</div>;
+}
+
+export function ItemListLd({ lang, items }: { lang: Lang; items: Vehicle[] }) {
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: items.slice(0, 30).map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(productPath(lang, x)), name: `${vehicleName(x)} ${x.year}` }))
+  };
+  return <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)} />;
+}
+
+export { brandName };

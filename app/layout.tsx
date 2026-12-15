@@ -1,0 +1,35 @@
+import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
+import Script from 'next/script';
+import '@fontsource-variable/plus-jakarta-sans';
+import './globals.css';
+import { GA4_ID, isLang, SITE_URL } from '@/lib/config';
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  icons: { icon: '/icon.svg' },
+  formatDetection: { telephone: false }
+};
+export const viewport: Viewport = { themeColor: '#0b2545', width: 'device-width', initialScale: 1 };
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const h = await headers();
+  const raw = h.get('x-um-lang') || 'en';
+  const lang = isLang(raw) ? raw : 'en';
+  return (
+    <html lang={lang}>
+      <head>
+        <meta httpEquiv="content-language" content={lang} />
+      </head>
+      <body>
+        {children}
+        {GA4_ID && (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`} strategy="afterInteractive" />
+            <Script id="ga4" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA4_ID}',{content_group:document.documentElement.lang});`}</Script>
+          </>
+        )}
+      </body>
+    </html>
+  );
+}
