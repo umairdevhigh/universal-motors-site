@@ -1,0 +1,80 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { CANONICAL_HOST, COOKIE, NOINDEX, ROBOTS_HEADER } from '@/lib/config';
+import { resolvePath } from '@/lib/route';
+import { legacyRedirect } from '@/lib/legacy';
+import { targetByIso } from '@/data/countries';
+import { stockByCode } from '@/data/taxonomy';
+
+// Housekeeping + URL rules (report p.10, p.13–15, p.23):
+//  • non-www → www (301)                • uppercase → lowercase (301)
+//  • one trailing-slash style (301)     • old URLs → one-hop 301, old search → 410
+//  • product/model/filter canonical redirects decided by the shared resolver
+//  • IP sets ONLY the default stock-country selection (cookie). It never redirects and never
+//    touches language, currency or landing pages.
+
+const PASS = /^\/(_next|api|favicon\.ico|icon\.svg|robots\.txt|sitemap\.xml|sitemaps\/|og\.png|manifest\.webmanifest)/;
+
+function redirect301(req: NextRequest, to: string) {
+  // Build from the raw request URL: NextURL can re-format trailing slashes.
+  const url = new URL(to, req.url);
+  return new NextResponse(null, { status: 301, headers: { location: url.toString(), ...(NOINDEX ? { 'x-robots-tag': ROBOTS_HEADER } : {}) } });
+}
+
+export function middleware(req: NextRequest) {
+  const url = req.nextUrl;
+  const host = req.headers.get('host') || '';
+
+  // non-www → www (only on the production apex; previews keep their own host)
+  if (host === CANONICAL_HOST.replace(/^www\./, '')) {
+    const to = new URL(url.pathname + url.search, `https://${CANONICAL_HOST}`);
+    return NextResponse.redirect(to, 301);
+  }
+
+  if (PASS.test(url.pathname)) return NextResponse.next();
+
+  // Legacy URLs first (they contain uppercase and query strings by design)
+  const legacy = legacyRedirect(url);
+  if (legacy) {
+    if (legacy.status === 410) return new NextResponse('410 Gone — this search URL has been retired.', { status: 410, headers: { 'content-type': 'text/plain; charset=utf-8', 'x-robots-tag': 'noindex' } });
+    return redirect301(req, legacy.to);
+  }
+
+  let path = url.pathname;
+  const lower = path.toLowerCase();
+  const slashed = lower.endsWith('/') ? lower : `${lower}/`;
+  // Any search/tracking-free URL with wrong case or missing slash → single 301 to its final form.
+  if (slashed !== path) {
+    const r = resolvePath(slashed);
+    const final = r.kind === 'redirect' ? r.to : slashed;
+    return redirect301(req, final + url.search);
+  }
+
+  const r = resolvePath(path);
+  if (r.kind === 'redirect') return redirect301(req, r.to + url.search);
+
+  // Pass the page language + effective stock country to the layout/page via request headers.
+  const headers = new Headers(req.headers);
+  const lang = r.kind === 'notfound' ? (path.split('/')[1] && /^(fr|es|pt|sw|de|nl|pl)$/.test(path.split('/')[1]) ? path.split('/')[1] : 'en') : r.lang;
+  headers.set('x-um-lang', lang);
+  let stock = req.cookies.get(COOKIE.stock)?.value;
+  let setCookie = false;
+  if (!stock || !stockByCode(stock)) {
+    // Stock-country selector default from IP (Vercel geo header), first visit only.
+    const iso = req.headers.get('x-vercel-ip-country') || '';
+    const t = iso ? targetByIso(iso) : undefined;
+    stock = t?.defaultStock && stockByCode(t.defaultStock) ? t.defaultStock : 'japan';
+    setCookie = true;
+  }
+  headers.set('x-um-stock', stock);
+
+  const res = NextResponse.next({ request: { headers } });
+  if (r.kind === 'notfound') res.headers.set('x-um-status', '404');
+  if (NOINDEX) res.headers.set('x-robots-tag', ROBOTS_HEADER);
+  res.headers.set('content-language', lang);
+  if (setCookie) res.cookies.set(COOKIE.stock, stock, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' });
+  return res;
+}
+
+export const config = {
+  matcher: ['/((?!_next/static|_next/image).*)']
+};
