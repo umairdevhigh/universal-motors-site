@@ -147,7 +147,7 @@ export function SearchBox({ lang, labels, stock }: { lang: string; labels: { pla
     const terms = q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/\s+/).filter(Boolean);
     const sel = (typeof document !== 'undefined' && readCookie('um_stock')) || stock;
     const order = { page: 0, archive: 1, filter: 2, listing: 3 };
-    return items
+    const scored = items
       .map((it) => {
         const hay = it.w;
         if (!terms.every((t) => hay.includes(t))) return null;
@@ -158,8 +158,14 @@ export function SearchBox({ lang, labels, stock }: { lang: string; labels: { pla
       })
       .filter(Boolean)
       .sort((a, b) => a!.score - b!.score)
-      .slice(0, 30)
       .map((x) => x!.it);
+    // Pages / filter pages and individual vehicles are ranked separately so a long list of filter pages
+    // can never push the vehicles out of the panel: up to 10 pages, up to 20 vehicles (spare slots are shared).
+    const pages = scored.filter((x) => x.k !== 'listing');
+    const cars = scored.filter((x) => x.k === 'listing');
+    const nPages = Math.min(pages.length, Math.max(10, 30 - cars.length));
+    const nCars = Math.min(cars.length, 30 - nPages);
+    return [...pages.slice(0, nPages), ...cars.slice(0, nCars)];
   }, [q, items, stock]);
 
   const kindLabel = { page: labels.page, archive: labels.archive, filter: labels.filter, listing: labels.listing };
