@@ -9,6 +9,7 @@ import { VEHICLES } from '@/data/vehicles';
 import { getExtra } from '@/lib/extra';
 import { staticPath } from '@/lib/route';
 import { Finder } from '../Extras';
+import { SideRail } from '../SideRail';
 import { stockOptions, VehicleGrid } from '../ui';
 
 const REGION_LABEL: Record<Region, Record<Lang, string>> = {
@@ -24,8 +25,6 @@ const REGION_LABEL: Record<Region, Record<Lang, string>> = {
   europe: { en: 'Europe', fr: 'Europe', es: 'Europa', pt: 'Europa', sw: 'Ulaya', de: 'Europa', nl: 'Europa', pl: 'Europa' }
 };
 
-const flag = (iso: string) => String.fromCodePoint(...[...iso.toUpperCase()].map((c) => 127397 + c.charCodeAt(0)));
-const STOCK_ISO: Record<string, string> = { japan: 'JP', uae: 'AE', singapore: 'SG', thailand: 'TH', china: 'CN', uk: 'GB', germany: 'DE', usa: 'US', 'south-korea': 'KR' };
 
 export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode }) {
   const t = getMessages(lang);
@@ -44,7 +43,7 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
   const regions = [...new Set(TARGET_COUNTRIES.map((c) => c.region))];
   const cn = (c: (typeof TARGET_COUNTRIES)[number]) => countryName(lang, c.iso);
   const cl = (c: (typeof TARGET_COUNTRIES)[number]) => lang;
-  const stockTiles = stockOptions(lang).map((o) => ({ ...o, iso: STOCK_ISO[o.code] || '' }));
+  const stockTiles = stockOptions(lang);
   const guideCountries = ['kenya', 'tanzania', 'uganda', 'zambia', 'zimbabwe', 'ghana', 'jamaica', 'bahamas', 'guyana', 'united-kingdom', 'ireland', 'chile', 'mozambique']
     .map((sl) => TARGET_COUNTRIES.find((c) => c.slug === sl)).filter(Boolean) as (typeof TARGET_COUNTRIES);
   const finderDests = TARGET_COUNTRIES.map((c) => ({ slug: c.slug, name: cn(c), href: targetPath(cl(c), c) })).sort((a, b) => a.name.localeCompare(b.name, lang));
@@ -67,7 +66,7 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
   const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqItems.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
   // No WebSite SearchAction: the data-connected search never creates URLs (Page Blueprint p.12).
   const Section = ({ title, items, href, id }: { title: string; items: typeof secJapan; href: string; id?: string }) => (
-    <section className="wrap block" id={id}>
+    <section className="hsec" id={id}>
       <div className="block__head"><h2>{title}</h2><a href={href}>{e.sections.viewAll} →</a></div>
       <VehicleGrid lang={lang} items={items} />
     </section>
@@ -90,7 +89,7 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
         <div className="wrap">
           <p className="tiles__title">{e.hero.tilesTitle}</p>
           <ul className="ctiles">
-            {stockTiles.map((o) => <li key={o.code}><a href={o.href}><span className="ctiles__flag" aria-hidden="true">{flag(o.iso)}</span><b>{o.label}</b><small>{o.count}</small></a></li>)}
+            {stockTiles.map((o) => <li key={o.code}><a href={o.href}><b>{o.label}</b><small>{o.count}</small></a></li>)}
           </ul>
         </div>
         <div className="wrap stats">
@@ -106,26 +105,16 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
         <ul className="truststrip">{[e.trust.t1, e.trust.t2, e.trust.t3, e.trust.t4].map((x) => <li key={x}>{x}</li>)}</ul>
       </section>
 
-      <Section id="japan" title={e.sections.jp} items={secJapan} href={listingPath(lang, { stock: 'japan', condition: 'used', type: 'cars', filters: {} })} />
-      <Section title={e.sections.trucks} items={secTrucks} href={listingPath(lang, { stock: 'japan', condition: 'used', type: 'trucks', filters: {} })} />
-      <Section title={e.sections.ae} items={secUae} href={listingPath(lang, { stock: 'uae', condition: 'used', type: 'cars', filters: {} })} />
-      <Section title={e.sections.sgth} items={secSgTh} href={listingPath(lang, { stock: 'thailand', condition: 'used', type: 'cars', filters: {} })} />
-      <Section title={e.sections.mach} items={secMach} href={listingPath(lang, { stock: 'china', condition: 'used', type: 'machinery', filters: {} })} />
-
-      <section className="wrap block tiles3">
-        <div className="tile">
-          <h2>{h.byMake}</h2>
-          <ul className="linklist">{makes.map(({ b, n }) => <li key={b}><a href={listingPath(lang, { stock: 'japan', condition: 'used', type: 'cars', brand: b, filters: {} })}>{brandName(b)}<span>{n}</span></a></li>)}</ul>
+      <div className="wrap block withrail">
+        <SideRail lang={lang} stock="japan" showStock />
+        <div className="hmain">
+        <Section id="japan" title={e.sections.jp} items={secJapan} href={listingPath(lang, { stock: 'japan', condition: 'used', type: 'cars', filters: {} })} />
+        <Section title={e.sections.trucks} items={secTrucks} href={listingPath(lang, { stock: 'japan', condition: 'used', type: 'trucks', filters: {} })} />
+        <Section title={e.sections.ae} items={secUae} href={listingPath(lang, { stock: 'uae', condition: 'used', type: 'cars', filters: {} })} />
+        <Section title={e.sections.sgth} items={secSgTh} href={listingPath(lang, { stock: 'thailand', condition: 'used', type: 'cars', filters: {} })} />
+        <Section title={e.sections.mach} items={secMach} href={listingPath(lang, { stock: 'china', condition: 'used', type: 'machinery', filters: {} })} />
         </div>
-        <div className="tile">
-          <h2>{h.byBody}</h2>
-          <ul className="linklist">{bodies.map(({ b, n }) => <li key={b}><a href={listingPath(lang, { stock: 'japan', condition: 'used', type: 'cars', body: b, filters: {} })}>{(t.bodies as Record<string, string>)[b]}<span>{n}</span></a></li>)}</ul>
-        </div>
-        <div className="tile">
-          <h2>{h.byLocation}</h2>
-          <ul className="linklist">{stockOptions(lang).map((o) => <li key={o.code}><a href={o.href}>{o.label}<span>{o.count}</span></a></li>)}</ul>
-        </div>
-      </section>
+      </div>
 
       <section className="dest" id="destinations">
         <div className="wrap">
@@ -137,7 +126,7 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
                 <h3>{REGION_LABEL[rg][lang]}</h3>
                 <ul>
                   {TARGET_COUNTRIES.filter((c) => c.region === rg).sort((a, b) => cn(a).localeCompare(cn(b), lang)).map((c) => (
-                    <li key={c.slug}><a href={targetPath(cl(c), c)} hrefLang={cl(c)}><span aria-hidden="true">{flag(c.iso)}</span> {cn(c)}</a></li>
+                    <li key={c.slug}><a href={targetPath(cl(c), c)} hrefLang={cl(c)}>{cn(c)}</a></li>
                   ))}
                 </ul>
               </div>
@@ -170,7 +159,7 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
         <div className="block__head"><h2>{e.guides.title}</h2><a href={staticPath(lang, 'contact-us')}>{e.guides.team} →</a></div>
         <p className="muted">{e.guides.lead}</p>
         <ul className="guides">
-          {guideCountries.map((c) => <li key={c.slug}><a href={targetPath(cl(c), c)} hrefLang={cl(c)}><span aria-hidden="true">{flag(c.iso)}</span> {cn(c)}</a></li>)}
+          {guideCountries.map((c) => <li key={c.slug}><a href={targetPath(cl(c), c)} hrefLang={cl(c)}>{cn(c)}</a></li>)}
         </ul>
       </section>
 

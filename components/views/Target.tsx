@@ -7,6 +7,7 @@ import type { Rule, TargetCountry } from '@/data/countries';
 import { VEHICLES } from '@/data/vehicles';
 import { EnquiryForm, TrackLink } from '../client';
 import { Breadcrumbs, VehicleGrid } from '../ui';
+import { SideRail } from '../SideRail';
 import { formCountries, formLabels, stockSwitch } from './shared';
 
 type T = Extract<Resolved, { kind: 'target' }>;
@@ -84,7 +85,9 @@ export function TargetView({ lang, r }: { lang: Lang; r: T }) {
         </div>
       </section>
 
-      <div className="wrap csections">
+      <div className="wrap csections withrail">
+        <SideRail lang={lang} stock={primaryStock} target={c} />
+        <div className="cmain">
         {/* 2 · Inventory */}
         <section>
           <h2>{fmt(ct.inventoryTitle, vars)}</h2>
@@ -95,7 +98,6 @@ export function TargetView({ lang, r }: { lang: Lang; r: T }) {
               <nav className="stockbar" aria-label={ct.inventoryTitle.replace(/\{[^}]+\}/g, name).trim()}>
                 {stockSwitch(lang, c, {}, true).map((s) => (
                   <a key={s.code} href={s.href} className={`stockbtn${s.code === primaryStock ? ' is-primary' : ''}`}>
-                    <span className="stockbtn__flag" aria-hidden="true">{String.fromCodePoint(...[...s.iso].map((ch) => 127397 + ch.charCodeAt(0)))}</span>
                     <span className="stockbtn__name">{stockLabel(lang, s.code as never)}</span>
                     <span className="stockbtn__n">{numberFmt(lang, s.count)}</span>
                   </a>
@@ -167,6 +169,7 @@ export function TargetView({ lang, r }: { lang: Lang; r: T }) {
             {faqs.map((f, i) => <details key={i}><summary>{f.q}</summary><p>{f.a}</p></details>)}
           </div>
         </section>
+        </div>
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqLd)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'WebPage', name: fmt(ct.h1, vars), url: abs(targetPath(lang, c)), inLanguage: lang, about: { '@type': 'Country', name } })} />

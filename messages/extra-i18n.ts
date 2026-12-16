@@ -4,6 +4,7 @@ import type { Extra } from './extra';
 // Translated overrides for messages/extra.ts, filled per language. Missing keys fall back to English.
 
 const fr: Extra = {
+  rail: { makes: 'Marques populaires', filters: 'Filtres populaires' },
   util: { prices: 'Prix en USD', stock: 'Stock total', saved: 'Favoris', track: 'Suivre ma commande', importing: 'Importation vers' },
   nav2: { home: 'Accueil', inventory: 'Stock', howToBuy: 'Comment acheter', stories: 'Témoignages d’acheteurs', about: 'À propos', account: 'Suivre ma commande', contact: 'Nous contacter' },
   hero: { h1a: 'Votre prochain véhicule.', h1b: 'Trouvé partout dans le monde.', sub: 'Voitures, camions et engins d’occasion du Japon, des Émirats arabes unis, de Thaïlande, de Singapour, de Chine, du Royaume-Uni, d’Allemagne et des États-Unis, expédiés vers 43 destinations, avec le coût total jusqu’à votre porte affiché dès le départ.', find: 'Trouver un véhicule', how: 'Comment acheter', tilesTitle: 'Parcourir par pays de stock' },
@@ -32,6 +33,7 @@ const fr: Extra = {
 };
 
 const es: Extra = {
+  rail: { makes: 'Marcas principales', filters: 'Filtros principales' },
   util: { prices: 'Precios en USD', stock: 'Stock total', saved: 'Guardados', track: 'Seguir mi pedido', importing: 'Importando a' },
   nav2: { home: 'Inicio', inventory: 'Inventario', howToBuy: 'Cómo comprar', stories: 'Historias de compradores', about: 'Quiénes somos', account: 'Seguir mi pedido', contact: 'Contáctenos' },
   hero: { h1a: 'Su próximo vehículo.', h1b: 'Buscado en todo el mundo.', sub: 'Autos, camiones y maquinaria usados de Japón, Emiratos Árabes Unidos, Tailandia, Singapur, China, Reino Unido, Alemania y Estados Unidos, enviados a 43 destinos con el costo total hasta su puerta visible desde el inicio.', find: 'Buscar un vehículo', how: 'Cómo comprar', tilesTitle: 'Explorar por país de origen del stock' },
@@ -60,6 +62,7 @@ const es: Extra = {
 };
 
 const pt: Extra = {
+  rail: { makes: 'Principais marcas', filters: 'Principais filtros' },
   util: { prices: 'Preços em USD', stock: 'Stock total', saved: 'Guardados', track: 'Acompanhar a minha encomenda', importing: 'A importar para' },
   nav2: { home: 'Início', inventory: 'Stock', howToBuy: 'Como comprar', stories: 'Histórias de compradores', about: 'Sobre nós', account: 'Acompanhar a minha encomenda', contact: 'Contacte-nos' },
   hero: { h1a: 'O seu próximo veículo.', h1b: 'Procurado em todo o mundo.', sub: 'Automóveis, camiões e maquinaria usados do Japão, dos Emirados Árabes Unidos, da Tailândia, de Singapura, da China, do Reino Unido, da Alemanha e dos Estados Unidos, enviados para 43 destinos, com o custo total até à sua porta indicado logo à partida.', find: 'Encontrar um veículo', how: 'Como comprar', tilesTitle: 'Explorar por país de origem do stock' },
@@ -88,6 +91,7 @@ const pt: Extra = {
 };
 
 const sw: Extra = {
+  rail: { makes: 'Chapa maarufu', filters: 'Vichujio maarufu' },
   util: { prices: 'Bei kwa USD', stock: 'Jumla ya akiba', saved: 'Zilizohifadhiwa', track: 'Fuatilia oda yangu', importing: 'Kuagiza kwenda' },
   nav2: { home: 'Mwanzo', inventory: 'Orodha ya magari', howToBuy: 'Jinsi ya kununua', stories: 'Hadithi za wanunuzi', about: 'Kuhusu sisi', account: 'Fuatilia oda yangu', contact: 'Wasiliana nasi' },
   hero: { h1a: 'Gari lako linalofuata.', h1b: 'Linatafutwa duniani kote.', sub: 'Magari, malori na mitambo iliyotumika kutoka Japani, Falme za Kiarabu, Thailand, Singapore, China, Uingereza, Ujerumani na Marekani, yanasafirishwa hadi maeneo 43, huku gharama ya jumla hadi mlangoni kwako ikionyeshwa tangu mwanzo.', find: 'Tafuta gari', how: 'Jinsi ya kununua', tilesTitle: 'Vinjari kwa nchi ya akiba' },
@@ -116,6 +120,7 @@ const sw: Extra = {
 };
 
 const de: Extra = {
+  rail: { makes: 'Top-Marken', filters: 'Top-Filter' },
   util: { prices: 'Preise in USD', stock: 'Gesamtbestand', saved: 'Gemerkt', track: 'Meine Bestellung verfolgen', importing: 'Import nach' },
   nav2: { home: 'Startseite', inventory: 'Fahrzeugbestand', howToBuy: 'So kaufen Sie', stories: 'Käufererfahrungen', about: 'Über uns', account: 'Meine Bestellung verfolgen', contact: 'Kontakt' },
   hero: { h1a: 'Ihr nächstes Fahrzeug.', h1b: 'Weltweit beschafft.', sub: 'Gebrauchte Pkw, Lkw und Maschinen aus Japan, den Vereinigten Arabischen Emiraten, Thailand, Singapur, China, dem Vereinigten Königreich, Deutschland und den USA, versandt in 43 Zielländer – mit den Gesamtkosten bis vor Ihre Haustür von Anfang an im Blick.', find: 'Fahrzeug finden', how: 'So kaufen Sie', tilesTitle: 'Nach Bestandsland durchsuchen' },
@@ -144,6 +149,7 @@ const de: Extra = {
 };
 
 const nl: Extra = {
+  rail: { makes: 'Topmerken', filters: 'Topfilters' },
   util: { prices: 'Prijzen in USD', stock: 'Totale voorraad', saved: 'Bewaard', track: 'Mijn bestelling volgen', importing: 'Importeren naar' },
   nav2: { home: 'Home', inventory: 'Voorraad', howToBuy: 'Hoe te kopen', stories: 'Ervaringen van kopers', about: 'Over ons', account: 'Mijn bestelling volgen', contact: 'Contact' },
   hero: { h1a: 'Uw volgende voertuig.', h1b: 'Wereldwijd gevonden.', sub: 'Gebruikte auto’s, vrachtwagens en machines uit Japan, de Verenigde Arabische Emiraten, Thailand, Singapore, China, het Verenigd Koninkrijk, Duitsland en de VS, verscheept naar 43 bestemmingen, met de totale kosten tot aan uw deur vanaf het begin zichtbaar.', find: 'Voertuig zoeken', how: 'Hoe te kopen', tilesTitle: 'Bladeren per voorraadland' },
@@ -172,6 +178,7 @@ const nl: Extra = {
 };
 
 const pl: Extra = {
+  rail: { makes: 'Najpopularniejsze marki', filters: 'Najpopularniejsze filtry' },
   util: { prices: 'Ceny w USD', stock: 'Całkowity zapas', saved: 'Zapisane', track: 'Śledź moje zamówienie', importing: 'Import do' },
   nav2: { home: 'Strona główna', inventory: 'Oferta pojazdów', howToBuy: 'Jak kupić', stories: 'Opinie kupujących', about: 'O nas', account: 'Śledź moje zamówienie', contact: 'Kontakt' },
   hero: { h1a: 'Twój następny pojazd.', h1b: 'Sprowadzony z całego świata.', sub: 'Używane samochody, ciężarówki i maszyny z Japonii, Zjednoczonych Emiratów Arabskich, Tajlandii, Singapuru, Chin, Wielkiej Brytanii, Niemiec i USA, wysyłane do 43 miejsc docelowych, z łącznym kosztem do Państwa drzwi widocznym od początku.', find: 'Znajdź pojazd', how: 'Jak kupić', tilesTitle: 'Przeglądaj według kraju zapasu' },

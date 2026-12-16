@@ -26,6 +26,6 @@ export function stockSwitch(lang: Lang, target: TargetCountry | undefined, keep:
     if (type) tryScopes.push({ stock: s.code, condition: cond, type, filters: {} });
     tryScopes.push({ stock: s.code, condition: cond, filters: {} }, { stock: s.code, filters: {} });
     const sc = tryScopes.find((x) => listVehicles(x, target).length) || tryScopes[tryScopes.length - 1];
-    return { code: s.code, iso: s.iso, count: all.length, href: listingPath(lang, sc, target) };
-  }).filter(Boolean) as { code: string; iso: string; count: number; href: string }[];
+    return { code: s.code, count: all.length, href: listingPath(lang, sc, target) };
+  }).filter(Boolean) as { code: string; count: number; href: string }[];
 }

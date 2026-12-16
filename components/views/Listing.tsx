@@ -115,7 +115,6 @@ export function ListingView({ lang, r }: { lang: Lang; r: L }) {
             <nav className="stockbar" aria-label={t.selectors.stockCountry}>
               {sw.map((o) => (
                 <a key={o.code} href={o.href} className={`stockbtn${o.code === scope.stock ? ' is-active' : ''}`} aria-current={o.code === scope.stock ? 'page' : undefined}>
-                  <span className="stockbtn__flag" aria-hidden="true">{String.fromCodePoint(...[...o.iso].map((ch) => 127397 + ch.charCodeAt(0)))}</span>
                   <span className="stockbtn__name">{stockLabel(lang, o.code as never)}</span>
                   <span className="stockbtn__n">{numberFmt(lang, o.count)}</span>
                 </a>

@@ -1,0 +1,58 @@
+import type { Lang } from '@/lib/config';
+import { getMessages, numberFmt } from '@/lib/i18n';
+import { getExtra } from '@/lib/extra';
+import { brandName, filterValueLabel } from '@/lib/labels';
+import { listingPath, listVehicles, type Scope } from '@/lib/route';
+import type { TargetCountry } from '@/data/countries';
+import type { StockCountryCode } from '@/data/taxonomy';
+import type { Vehicle } from '@/data/vehicles';
+import { stockOptions } from './ui';
+
+const top = (items: Vehicle[], get: (x: Vehicle) => string | undefined, n: number) => {
+  const m = new Map<string, number>();
+  for (const x of items) { const v = get(x); if (v) m.set(v, (m.get(v) || 0) + 1); }
+  return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n);
+};
+
+/** Left sidebar: top makes + top filters (+ stock locations on the homepage). Every link is a real listing
+ *  page with stock (never a generated URL); when a target country is given, only importable stock counts. */
+export function SideRail({ lang, stock = 'japan', target, showStock = false }: { lang: Lang; stock?: StockCountryCode; target?: TargetCountry; showStock?: boolean }) {
+  const t = getMessages(lang);
+  const rail = getExtra(lang).rail;
+  const base: Scope = { stock, condition: 'used', type: 'cars', filters: {} };
+  const pool = listVehicles(base, target);
+  if (!pool.length) return null;
+  const to = (s: Scope) => listingPath(lang, s, target);
+  const groups: { title: string; rows: { label: string; n: number; href: string }[] }[] = [
+    { title: t.filters.body, rows: top(pool, (x) => x.body, 6).map(([v, n]) => ({ label: (t.bodies as Record<string, string>)[v] || v, n, href: to({ ...base, body: v as Scope['body'] }) })) },
+    ...(['fuel', 'transmission', 'drivetrain', 'colour'] as const).map((k) => ({
+      title: t.filters[k],
+      rows: top(pool, (x) => x[k] as string | undefined, 5).map(([v, n]) => ({ label: filterValueLabel(lang, k, v), n, href: to({ ...base, filters: { [k]: v } }) }))
+    }))
+  ].filter((g) => g.rows.length);
+  return (
+    <aside className="rail" aria-label={`${rail.makes} / ${rail.filters}`}>
+      <section className="rail__box">
+        <h2>{rail.makes}</h2>
+        <ul className="linklist">
+          {top(pool, (x) => x.brand, 10).map(([b, n]) => <li key={b}><a href={to({ ...base, brand: b })}>{brandName(b)}<span>{numberFmt(lang, n)}</span></a></li>)}
+        </ul>
+      </section>
+      <section className="rail__box">
+        <h2>{rail.filters}</h2>
+        {groups.map((g) => (
+          <div key={g.title} className="rail__group">
+            <h3>{g.title}</h3>
+            <ul className="linklist">{g.rows.map((r) => <li key={r.href}><a href={r.href}>{r.label}<span>{numberFmt(lang, r.n)}</span></a></li>)}</ul>
+          </div>
+        ))}
+      </section>
+      {showStock && (
+        <section className="rail__box">
+          <h2>{t.home.byLocation}</h2>
+          <ul className="linklist">{stockOptions(lang).map((o) => <li key={o.code}><a href={o.href}>{o.label}<span>{o.count}</span></a></li>)}</ul>
+        </section>
+      )}
+    </aside>
+  );
+}
