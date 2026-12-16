@@ -117,7 +117,21 @@ const DEMO: Vehicle[] = [
 // trucks in the demo list need the truck stock-id prefix
 DEMO.forEach((x) => { if (x.type === 'trucks') x.stockId = x.stockId.replace('JPDC', 'JPDT'); });
 
-export const VEHICLES: Vehicle[] = [...LIVE, ...REPORT, ...DEMO];
+// ---------- Brand-new vehicles (condition 'new') so the /new/ folders have stock (demo: true) ----------
+// Replace with real new-vehicle records from the stock feed; until then these exercise /new/ routes.
+const n = (x: Parameters<typeof d>[0]) => ({ ...d(x), condition: 'new' as const, addedAt: '2026-12-10' });
+const NEW_DEMO: Vehicle[] = [
+  n({ stockId: 'JPDC09901', brand: 'toyota', model: 'land-cruiser-prado', modelName: 'Land Cruiser Prado', body: 'suv', year: 2026, priceUsd: 58900, mileageKm: 10, engineCc: 2800, transmission: 'automatic', fuel: 'diesel', drivetrain: '4wd', steering: 'right-hand', colour: 'white', doors: 5, seats: 7, status: 'available' }),
+  n({ stockId: 'JPDC09902', brand: 'toyota', model: 'aqua', modelName: 'Aqua', body: 'hatchback', year: 2026, priceUsd: 21400, mileageKm: 10, engineCc: 1500, transmission: 'automatic', fuel: 'hybrid-petrol', steering: 'right-hand', colour: 'blue', doors: 5, seats: 5, status: 'available' }),
+  n({ stockId: 'JPDC09903', brand: 'toyota', model: 'harrier-hybrid', modelName: 'Harrier Hybrid', body: 'suv', year: 2026, priceUsd: 41200, mileageKm: 10, engineCc: 2500, transmission: 'automatic', fuel: 'hybrid-petrol', drivetrain: '4wd', steering: 'right-hand', colour: 'black', doors: 5, seats: 5, status: 'available' }),
+  n({ stockId: 'JPDC09904', brand: 'honda', model: 'vezel', modelName: 'Vezel', body: 'suv', year: 2026, priceUsd: 26800, mileageKm: 10, engineCc: 1500, transmission: 'automatic', fuel: 'hybrid-petrol', steering: 'right-hand', colour: 'pearl', doors: 5, seats: 5, status: 'available' }),
+  n({ stockId: 'JPDC09905', brand: 'suzuki', model: 'jimny', modelName: 'Jimny', body: 'suv', year: 2026, priceUsd: 24900, mileageKm: 10, engineCc: 660, transmission: 'manual', fuel: 'petrol', drivetrain: '4wd', steering: 'right-hand', colour: 'green', doors: 3, seats: 4, status: 'available' }),
+  n({ stockId: 'JPDC09906', brand: 'nissan', model: 'serena', modelName: 'Serena', body: 'mini-van', year: 2026, priceUsd: 28700, mileageKm: 10, engineCc: 2000, transmission: 'automatic', fuel: 'hybrid-petrol', steering: 'right-hand', colour: 'white', doors: 5, seats: 8, status: 'available' }),
+  n({ stockId: 'JPDT09907', brand: 'toyota', model: 'hilux', modelName: 'Hilux', body: 'pick-up', type: 'trucks', year: 2026, priceUsd: 36900, mileageKm: 10, engineCc: 2400, transmission: 'manual', fuel: 'diesel', drivetrain: '4wd', steering: 'right-hand', colour: 'white', doors: 4, seats: 5, status: 'available' }),
+  n({ stockId: 'JPDT09908', brand: 'isuzu', model: 'elf', modelName: 'Elf', body: 'truck', type: 'trucks', year: 2026, priceUsd: 33500, mileageKm: 10, engineCc: 3000, transmission: 'manual', fuel: 'diesel', steering: 'right-hand', colour: 'white', doors: 2, seats: 3, status: 'available' })
+];
+
+export const VEHICLES: Vehicle[] = [...LIVE, ...REPORT, ...DEMO, ...NEW_DEMO];
 
 export const byStockId = new Map(VEHICLES.map((x) => [x.stockId.toLowerCase(), x]));
 export const byLegacyId = new Map(VEHICLES.filter((x) => x.legacyId).map((x) => [x.legacyId!, x]));

@@ -3,7 +3,7 @@ import { listingSitemapApproved, listVehicles, pathInLang, type Resolved, type S
 import { countryLangs, TARGET_COUNTRIES } from '@/data/countries';
 import { COLOURS, DRIVETRAIN, FUEL, STATIC_PAGES, STATIC_SUBPAGES, STEERING, TRANSMISSION } from '@/data/taxonomy';
 import { VEHICLES } from '@/data/vehicles';
-import { allowedFor, publishedLangs, scopeSegments } from './route';
+import { allowedFor, scopeSegments, sitemapLangs } from './route';
 
 /** Every crawlable, indexable page of the site, as resolver objects in English (pathInLang
  *  derives the other languages). Used by sitemaps and the search index so that neither ever
@@ -58,7 +58,7 @@ export function allPages(): PageEntry[] {
 }
 
 export function pagesFor(lang: Lang, kind?: Kind) {
-  return allPages().filter((p) => (!kind || p.kind === kind) && publishedLangs(p.r).includes(lang))
+  return allPages().filter((p) => (!kind || p.kind === kind) && sitemapLangs(p.r).includes(lang))
     .map((p) => ({ ...p, path: pathInLang(p.r, lang)! }));
 }
 

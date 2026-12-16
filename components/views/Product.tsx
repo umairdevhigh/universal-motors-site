@@ -3,7 +3,7 @@ import { countryName, fmt, getMessages, numberFmt } from '@/lib/i18n';
 import { breadcrumbs, stockOrigin, vehicleName } from '@/lib/labels';
 import { allowedFor, productPath, targetPath, type Resolved } from '@/lib/route';
 import { abs, jsonLd } from '@/lib/seo';
-import { countryLangs, TARGET_COUNTRIES } from '@/data/countries';
+import { TARGET_COUNTRIES } from '@/data/countries';
 import { VEHICLES, type Vehicle } from '@/data/vehicles';
 import { DUTIES, FREIGHT_USD, NOW_YEAR } from '@/data/duties';
 import { listingDescription } from '@/lib/content';
@@ -78,7 +78,7 @@ export function ProductView({ lang, r }: { lang: Lang; r: P }) {
     ...(x.transmission ? { vehicleTransmission: v[x.transmission] } : {}),
     ...(x.colour ? { color: v[x.colour] } : {}),
     steeringPosition: x.steering === 'right-hand' ? 'https://schema.org/RightHandDriving' : 'https://schema.org/LeftHandDriving',
-    itemCondition: 'https://schema.org/UsedCondition',
+    itemCondition: x.condition === 'new' ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition',
     url: abs(productPath(lang, x)),
     ...(x.priceUsd != null ? {
       offers: {
@@ -154,7 +154,7 @@ export function ProductView({ lang, r }: { lang: Lang; r: P }) {
             <h2>{t.product.eligibleFor}</h2>
             <ul className="pills">
               {eligible.map((c) => {
-                const l = countryLangs(c).includes(lang) ? lang : 'en';
+                const l = lang;
                 return <li key={c.slug}><a href={targetPath(l, c)}>{countryName(lang, c.iso)}</a></li>;
               })}
             </ul>

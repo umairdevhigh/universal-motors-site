@@ -5,6 +5,8 @@ import { listingPath, listVehicles, type Filters, type Range, type Resolved, typ
 import { BODY_TYPES, CONDITIONS, OPTION_FILTER_ORDER, TYPES, type FilterKey } from '@/data/taxonomy';
 import { VEHICLES, type Vehicle } from '@/data/vehicles';
 import { Breadcrumbs, ItemListLd, VehicleGrid } from '../ui';
+import { stockSwitch } from './shared';
+import { stockLabel } from '@/lib/labels';
 
 type L = Extract<Resolved, { kind: 'listing' }>;
 
@@ -106,6 +108,20 @@ export function ListingView({ lang, r }: { lang: Lang; r: L }) {
           </p>
           {target && <p className="note">{fmt(t.listing.allowedNote, { count: items.length, total: totalNoTarget, target: countryName(lang, target.iso) })}</p>}
         </header>
+        {(() => {
+          const sw = stockSwitch(lang, target, { condition: scope.condition, type: scope.type });
+          return sw.length > 1 ? (
+            <nav className="stockbar" aria-label={t.selectors.stockCountry}>
+              {sw.map((o) => (
+                <a key={o.code} href={o.href} className={`stockbtn${o.code === scope.stock ? ' is-active' : ''}`} aria-current={o.code === scope.stock ? 'page' : undefined}>
+                  <span className="stockbtn__flag" aria-hidden="true">{String.fromCodePoint(...[...o.iso].map((ch) => 127397 + ch.charCodeAt(0)))}</span>
+                  <span className="stockbtn__name">{stockLabel(lang, o.code as never)}</span>
+                  <span className="stockbtn__n">{numberFmt(lang, o.count)}</span>
+                </a>
+              ))}
+            </nav>
+          ) : null;
+        })()}
         <div className="listing__body">
           <aside className="facets" aria-label={t.filters.title}>
             {chips.length > 0 && (

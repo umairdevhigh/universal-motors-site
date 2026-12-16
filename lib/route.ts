@@ -165,7 +165,6 @@ export function resolvePath(pathname: string): Resolved {
   // Target-country landing page, optionally followed by a stock ladder
   const target = targetBySlug(first);
   if (target) {
-    if (!countryLangs(target).includes(lang)) return { kind: 'notfound' };
     const rest = segs.slice(1);
     if (rest.length === 0) return { kind: 'target', lang, target };
     return resolveLadder(lang, rest, target, pathname);
@@ -303,10 +302,19 @@ export function listVehicles(s: Scope, target?: TargetCountry, opts: { includeSo
 export function publishedLangs(r: Resolved): Lang[] {
   switch (r.kind) {
     case 'static': return STATIC_LANGS[r.page] || [...LANGS];
-    case 'target': return countryLangs(r.target);
-    case 'listing': return r.target ? countryLangs(r.target) : [...LANGS];
+    // Country landing pages and their country-scoped listings exist in every language, so a visitor
+    // never drops back to English. (Sitemap coverage of country listings: see sitemapLangs.)
+    case 'target': return [...LANGS];
+    case 'listing': return [...LANGS];
     default: return [...LANGS];
   }
+}
+
+/** Languages submitted in the XML sitemaps. Country-scoped stock listings are submitted only in the
+ *  country's primary languages (+English) to keep the sitemap lean; they are still crawlable via links. */
+export function sitemapLangs(r: Resolved): Lang[] {
+  if (r.kind === 'listing' && r.target) return countryLangs(r.target);
+  return publishedLangs(r);
 }
 
 /** Path of the same page in another language (null when that language is not published). */

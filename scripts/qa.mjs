@@ -18,7 +18,7 @@ const status = [
   ['/japan-stock/used/cars/toyota/year-2018-2022/', 200],
   ['/kenya/', 200], ['/kenya/japan-stock/used/cars/', 200], ['/sw/kenya/', 200], ['/fr/senegal/', 200], ['/pt/angola/', 200],
   ['/es/chile/', 200], ['/pl/poland/', 200], ['/de/germany/', 200], ['/nl/netherlands/', 200],
-  ['/fr/kenya/', 404], ['/de/kenya/', 404], ['/fr/privacy-policy/', 404],
+  ['/fr/kenya/', 200], ['/de/kenya/', 200], ['/fr/kenya/japan-stock/used/cars/', 200], ['/japan-stock/new/cars/', 200], ['/uae-stock/new/cars/', 404], ['/fr/privacy-policy/', 404],
   ['/japan-stock/used/cars/foo/', 404], ['/japan-stock/used/cars/toyota/purple/', 404],
   ['/japan-stock/used/cars/toyota/year-2018-2019x/', 404], ['/japan-stock/used/cars/toyota/engine-1234-1500/', 404],
   ['/atlantis/', 404], ['/japan-stock/used/cars/toyota/toyota/', 404],
@@ -65,7 +65,7 @@ for (const p of ['/', '/kenya/', '/fr/senegal/', P, '/japan-stock/used/cars/toyo
   }
 }
 const kenya = await head('/kenya/');
-ok(!kenya.alts.fr && kenya.alts.sw, 'Kenya cluster = en + sw only');
+ok(kenya.alts.fr && kenya.alts.sw && kenya.alts.pl && kenya.alts['x-default'], 'Kenya cluster = all 8 languages + x-default');
 
 // sitemaps: every URL returns 200 and is self-canonical
 const idx = await (await get('/sitemap.xml')).text();
@@ -101,10 +101,13 @@ if (!NOINDEX_MODE) {
     ok(st === 200, `facet ${p} status ${st}`);
     ok(idx ? !/noindex/.test(meta) : /noindex/.test(meta) && /follow/.test(meta), `facet ${p} expected ${idx ? 'index' : 'noindex,follow'} got "${meta}"`);
   }
-  ok((await get('/japan-stock/new/cars/')).status === 404, '/new/ with no stock returns 404');
+  ok((await get('/japan-stock/new/cars/')).status === 200, '/new/ with demo stock returns 200');
+  ok((await get('/uae-stock/new/cars/')).status === 404, '/new/ with no stock returns 404');
 }
 const fr = await (await get('/sitemaps/fr/landing.xml')).text();
-ok(!fr.includes('/fr/kenya/') && fr.includes('/fr/senegal/'), 'fr sitemap: unpublished pages excluded');
+ok(fr.includes('/fr/kenya/') && fr.includes('/fr/senegal/'), 'fr sitemap: country landing pages in every language');
+const frStock = await (await get('/sitemaps/fr/stock.xml')).text();
+ok(!frStock.includes('/fr/kenya/japan-stock/'), 'fr stock sitemap: country-scoped listings only in primary languages');
 ok(![...fr.matchAll(/<loc>([^<]+)<\/loc>/g)].some((m) => /[A-Z]/.test(m[1])), 'lowercase sitemap URLs');
 if (NOINDEX_MODE) {
   for (const p of ['/', '/fr/', '/kenya/', P, '/sitemap.xml', '/robots.txt', '/en/', '/?s=x', '/atlantis/']) {

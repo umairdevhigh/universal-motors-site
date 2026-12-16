@@ -6,10 +6,28 @@ import { pagesFor } from '@/lib/pages';
 import { headingFor } from '@/components/views/Listing';
 import { staticContent } from '@/components/views/Static';
 import { stockByCode } from '@/data/taxonomy';
+import type { Vehicle } from '@/data/vehicles';
 
 /** Data-connected search (report p.15): suggestions are links to pages that already exist.
  *  Nothing typed here ever becomes a URL. */
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+/** Searchable attributes of a vehicle in the visitor's language AND English (colour, fuel,
+ *  transmission, drive, steering, condition, type, body), so "white", "diesel", "automatic",
+ *  "4wd", "new" or "right hand" find every matching vehicle, not just the pages named after them. */
+function attrs(x: Vehicle, lang: Lang) {
+  const out: string[] = [];
+  for (const l of lang === 'en' ? (['en'] as Lang[]) : ([lang, 'en'] as Lang[])) {
+    const m = getMessages(l);
+    for (const k of ['colour', 'fuel', 'transmission', 'drivetrain', 'steering'] as const) {
+      const v = x[k];
+      if (v) out.push(filterValueLabel(l, k, v as never), String(v).replace(/-/g, ' '));
+    }
+    out.push(m.conditions[x.condition], (m.types as Record<string, string>)[x.type], brandName(x.brand));
+  }
+  out.push(x.condition, x.type, x.body.replace(/-/g, ' '));
+  return out.filter(Boolean).join(' ');
+}
 
 function build(lang: Lang) {
   const t = getMessages(lang);
@@ -30,14 +48,14 @@ function build(lang: Lang) {
       case 'product': {
         const x = r.vehicle;
         const n = `${vehicleName(x)} ${x.year}`;
-        return { k: 'listing', t: n, s: `${x.stockId} · ${stockLabel(lang, x.stockCountry)}${x.status === 'sold' ? ' · ' + t.common.sold : ''}`, u: path, c: x.stockCountry, w: norm(`${n} ${x.stockId} ${x.model} ${(t.bodies as Record<string, string>)[x.body]} ${stockByCode(x.stockCountry)!.slug}`) };
+        return { k: 'listing', t: n, s: `${x.stockId} · ${stockLabel(lang, x.stockCountry)}${x.status === 'sold' ? ' · ' + t.common.sold : ''}`, u: path, c: x.stockCountry, w: norm(`${n} ${x.stockId} ${x.model} ${(t.bodies as Record<string, string>)[x.body]} ${stockByCode(x.stockCountry)!.slug} ${attrs(x, lang)}`) };
       }
       default: return null;
     }
   }).filter(Boolean);
 }
 
-export const dynamic = 'force-static';
+export const dynamic = 'force-dynamic'; // depends on ?lang=; CDN caches per query string via s-maxage
 export function GET(req: Request) {
   const l = new URL(req.url).searchParams.get('lang') || 'en';
   const lang = isLang(l) ? l : 'en';

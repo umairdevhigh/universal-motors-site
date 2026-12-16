@@ -3,7 +3,7 @@ import { countryName, fmt, getMessages, numberFmt } from '@/lib/i18n';
 import { brandName, stockLabel, stockOrigin } from '@/lib/labels';
 import { listingPath, listVehicles, targetPath } from '@/lib/route';
 import { jsonLd } from '@/lib/seo';
-import { countryLangs, TARGET_COUNTRIES, type Region } from '@/data/countries';
+import { TARGET_COUNTRIES, type Region } from '@/data/countries';
 import { BODY_TYPES, BRANDS, type StockCountryCode } from '@/data/taxonomy';
 import { VEHICLES } from '@/data/vehicles';
 import { getExtra } from '@/lib/extra';
@@ -43,7 +43,7 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
   const bodies = BODY_TYPES.map((b) => ({ b, n: jpCars.filter((x) => x.body === b).length })).filter((m) => m.n);
   const regions = [...new Set(TARGET_COUNTRIES.map((c) => c.region))];
   const cn = (c: (typeof TARGET_COUNTRIES)[number]) => countryName(lang, c.iso);
-  const cl = (c: (typeof TARGET_COUNTRIES)[number]) => (countryLangs(c).includes(lang) ? lang : 'en');
+  const cl = (c: (typeof TARGET_COUNTRIES)[number]) => lang;
   const stockTiles = stockOptions(lang).map((o) => ({ ...o, iso: STOCK_ISO[o.code] || '' }));
   const guideCountries = ['kenya', 'tanzania', 'uganda', 'zambia', 'zimbabwe', 'ghana', 'jamaica', 'bahamas', 'guyana', 'united-kingdom', 'ireland', 'chile', 'mozambique']
     .map((sl) => TARGET_COUNTRIES.find((c) => c.slug === sl)).filter(Boolean) as (typeof TARGET_COUNTRIES);

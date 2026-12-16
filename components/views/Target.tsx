@@ -4,11 +4,10 @@ import { breadcrumbs, brandName, modelName, stockLabel } from '@/lib/labels';
 import { allowedFor, listingPath, staticPath, targetPath, type Resolved } from '@/lib/route';
 import { abs, jsonLd } from '@/lib/seo';
 import type { Rule, TargetCountry } from '@/data/countries';
-import { STOCK_COUNTRIES } from '@/data/taxonomy';
 import { VEHICLES } from '@/data/vehicles';
 import { EnquiryForm, TrackLink } from '../client';
 import { Breadcrumbs, VehicleGrid } from '../ui';
-import { formCountries, formLabels } from './shared';
+import { formCountries, formLabels, stockSwitch } from './shared';
 
 type T = Extract<Resolved, { kind: 'target' }>;
 
@@ -47,7 +46,6 @@ export function TargetView({ lang, r }: { lang: Lang; r: T }) {
   const show = [...new Set([...popular, ...eligible.filter((x) => x.stockCountry === primaryStock), ...eligible])].slice(0, 8);
   const landlocked = c.rules.find((x) => x.k === 'landlocked') as Extract<Rule, { k: 'landlocked' }> | undefined;
   const ageRule = c.rules.find((x) => x.k === 'age' || x.k === 'lhdOnly' || x.k === 'canada15' || x.k === 'freeZoneOnly');
-  const stocks = STOCK_COUNTRIES.filter((s) => eligible.some((x) => x.stockCountry === s.code));
 
   const faqs: { q: string; a: string }[] = [
     { q: fmt(ct.faqTransitQ, vars), a: fmt(ct.faqTransitA, vars) },
@@ -94,11 +92,15 @@ export function TargetView({ lang, r }: { lang: Lang; r: T }) {
             <>
               <p>{fmt(ct.inventoryLead, vars)} {[...new Set(c.popular)].map((m) => `${brandName(VEHICLES.find((x) => x.model === m)?.brand || '')} ${modelName(m)}`.trim()).join(', ')}.</p>
               <VehicleGrid lang={lang} items={show} />
-              <ul className="pills">
-                {stocks.map((s) => (
-                  <li key={s.code}><a href={listingPath(lang, { stock: s.code, condition: 'used', filters: {} }, c)}>{stockLabel(lang, s.code)} → {name}</a></li>
+              <nav className="stockbar" aria-label={ct.inventoryTitle.replace(/\{[^}]+\}/g, name).trim()}>
+                {stockSwitch(lang, c, {}, true).map((s) => (
+                  <a key={s.code} href={s.href} className={`stockbtn${s.code === primaryStock ? ' is-primary' : ''}`}>
+                    <span className="stockbtn__flag" aria-hidden="true">{String.fromCodePoint(...[...s.iso].map((ch) => 127397 + ch.charCodeAt(0)))}</span>
+                    <span className="stockbtn__name">{stockLabel(lang, s.code as never)}</span>
+                    <span className="stockbtn__n">{numberFmt(lang, s.count)}</span>
+                  </a>
                 ))}
-              </ul>
+              </nav>
             </>
           ) : <p className="empty">{fmt(ct.inventoryEmpty, vars)}</p>}
         </section>

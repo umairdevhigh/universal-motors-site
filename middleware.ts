@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { ADMIN_COOKIE, verifyToken } from '@/lib/adminAuth';
 import { CANONICAL_HOST, COOKIE, NOINDEX, ROBOTS_HEADER } from '@/lib/config';
 import { resolvePath } from '@/lib/route';
 import { legacyRedirect } from '@/lib/legacy';
@@ -12,7 +13,7 @@ import { stockByCode } from '@/data/taxonomy';
 //  • IP sets ONLY the default stock-country selection (cookie). It never redirects and never
 //    touches language, currency or landing pages.
 
-const PASS = /^\/(_next|api|favicon\.ico|icon\.svg|robots\.txt|sitemap\.xml|sitemaps\/|og\.png|manifest\.webmanifest)/;
+const PASS = /^\/(_next|api|favicon\.ico|icon\.svg|icon\.png|logo\.png|robots\.txt|sitemap\.xml|sitemaps\/|og\.png|manifest\.webmanifest)/;
 
 function redirect301(req: NextRequest, to: string) {
   // Build from the raw request URL: NextURL can re-format trailing slashes.
@@ -20,7 +21,7 @@ function redirect301(req: NextRequest, to: string) {
   return new NextResponse(null, { status: 301, headers: { location: url.toString(), ...(NOINDEX ? { 'x-robots-tag': ROBOTS_HEADER } : {}) } });
 }
 
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   const url = req.nextUrl;
   const host = req.headers.get('host') || '';
 
@@ -28,6 +29,17 @@ export function middleware(req: NextRequest) {
   if (host === CANONICAL_HOST.replace(/^www\./, '')) {
     const to = new URL(url.pathname + url.search, `https://${CANONICAL_HOST}`);
     return NextResponse.redirect(to, 301);
+  }
+
+  // Admin area (SEO dashboard): session cookie required except on the login page. Always noindex.
+  if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
+    const isLogin = /^\/admin\/login\/?$/.test(url.pathname);
+    const authed = !!(await verifyToken(req.cookies.get(ADMIN_COOKIE)?.value));
+    const to = !authed && !isLogin ? '/admin/login/' : authed && (isLogin || /^\/admin\/?$/.test(url.pathname)) ? '/admin/seo/' : null;
+    const res = to ? NextResponse.redirect(new URL(to, req.url), 303) : NextResponse.next();
+    res.headers.set('x-robots-tag', 'noindex, nofollow, noarchive');
+    res.headers.set('cache-control', 'no-store');
+    return res;
   }
 
   if (PASS.test(url.pathname)) return NextResponse.next();

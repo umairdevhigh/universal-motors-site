@@ -7,7 +7,7 @@ import { GA4_ID, isLang, SITE_URL } from '@/lib/config';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  icons: { icon: '/icon.svg' },
+  icons: { icon: [{ url: '/icon.png', type: 'image/png', sizes: '256x256' }], apple: '/icon.png' },
   formatDetection: { telephone: false }
 };
 export const viewport: Viewport = { themeColor: '#0b2545', width: 'device-width', initialScale: 1 };

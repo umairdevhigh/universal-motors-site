@@ -29,7 +29,7 @@ export const COMPANY = {
   name: 'Universal Motors LTD',
   shortName: 'Universal Motors',
   legalUrl: 'https://www.universalmotorsltd.com/',
-  totalStockLabel: '23,522',
+  totalStockLabel: '24,836',
   email: { sales: 'csd@universalmotorsltd.com', info: 'info@universalmotorsltd.com' },
   phones: [
     { label: 'Germany', display: '+49 471 9731 9003', tel: '+4947197319003', whatsapp: true },

@@ -158,7 +158,7 @@ export function SearchBox({ lang, labels, stock }: { lang: string; labels: { pla
       })
       .filter(Boolean)
       .sort((a, b) => a!.score - b!.score)
-      .slice(0, 8)
+      .slice(0, 30)
       .map((x) => x!.it);
   }, [q, items, stock]);
 

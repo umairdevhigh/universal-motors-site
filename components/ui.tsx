@@ -39,8 +39,8 @@ export function Shell({ lang, r, stock, children }: { lang: Lang; r: Resolved; s
 function Logo({ lang }: { lang: Lang }) {
   return (
     <a href={homePath(lang)} className="logo" aria-label="Universal Motors">
-      <span className="logo__mark" aria-hidden="true">UM</span>
-      <span className="logo__text"><strong>Universal</strong> Motors</span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/logo.png" alt="Universal Motors" width={64} height={60} className="logo__img" />
     </a>
   );
 }
@@ -128,7 +128,7 @@ function Footer({ lang }: { lang: Lang }) {
         </div>
         <div>
           <h3>{t.footer.destinations}</h3>
-          <ul>{featured.map((s) => { const c = TARGET_COUNTRIES.find((x) => x.slug === s)!; return <li key={s}><a href={targetPath(lang === 'en' || c.langs.includes(lang) ? lang : 'en', c)}>{countryName(lang, c.iso)}</a></li>; })}</ul>
+          <ul>{featured.map((s) => { const c = TARGET_COUNTRIES.find((x) => x.slug === s)!; return <li key={s}><a href={targetPath(lang, c)}>{countryName(lang, c.iso)}</a></li>; })}</ul>
         </div>
         <div>
           <h3>{t.footer.help}</h3>

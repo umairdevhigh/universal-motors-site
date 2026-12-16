@@ -70,3 +70,16 @@ Open points to confirm:
 - **Rav4 2021 engine size** was printed as "30,200 cc" in the reference; left blank.
 - `/toyota/aqua/` and `/toyota/hatchback/aqua/` are duplicates; both are self-canonical as the report says. Consider canonicalising one.
 - Translations of the new strings (`messages/extra-i18n.ts`) need native-speaker review.
+
+## 16 December 2026 update
+- **/new/ stock:** 8 demo new vehicles (`demo: true`, condition `new`) in `data/vehicles.ts` so the `/new/` folders resolve. Replace with real records from the stock feed.
+- **Logo:** official logo in `public/logo.png` (header, footer, dashboard); favicon `public/icon.png`. Accent colour is now the logo yellow (#f9b518).
+- **SEO dashboard:** `/admin/login/` and `/admin/seo/` (login/logout, session cookie, always noindex).
+  Environment variables: `ADMIN_PASSWORD` (required), `ADMIN_USER` (default `admin`), `ADMIN_SECRET` (optional signing key).
+  Shows index/noindex counts, sitemap totals per language, the stage-2 gate list, listing data/SEO-text issues, and a hreflang/canonical audit.
+- Header stock count updated to 24,836 (live site figure). Only 72 vehicles are in the data until the full stock is imported.
+
+### 16 December 2026 (2): country pages, search, stock buttons
+- Country landing pages and their country-scoped listings now exist in all 8 languages (previously only the report's primary languages; other languages 404'd and home links fell back to English). XML sitemaps list country landing pages in every language, but country-scoped stock listings only in each country's primary languages + English (`sitemapLangs` in `lib/route.ts`). Confirm this departure from the rollout matrix (report p.18/p.26).
+- Search: vehicles are now searchable by colour, fuel, transmission, drive, steering, condition and type in the visitor's language and English. The search-index endpoint was statically built and always returned English; it is now dynamic per `?lang=`. Results list up to 30.
+- Stock-country buttons (flag, name, vehicle count) on country landing pages and above every listing; links keep condition/type when stock exists and never lead to an empty page.

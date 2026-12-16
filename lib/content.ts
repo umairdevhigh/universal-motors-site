@@ -26,7 +26,7 @@ export function metaTitle(x: Vehicle): string {
   const model = x.modelName;
   const tails = ` for Sale | ${BRAND}`;
   const parts = (o: { trans: boolean; engine: boolean; model: boolean; year: boolean }) =>
-    [`Used`, nat, o.year ? String(x.year) : '', make(x), o.model ? model : '', o.engine ? litre(x) : '', o.trans && trans(x) ? cap(trans(x)!) : ''].filter(Boolean).join(' ') + tails;
+    [x.condition === 'new' ? 'New' : 'Used', nat, o.year ? String(x.year) : '', make(x), o.model ? model : '', o.engine ? litre(x) : '', o.trans && trans(x) ? cap(trans(x)!) : ''].filter(Boolean).join(' ') + tails;
   // drop order from the report: transmission, engine, model detail, year, make
   const steps = [
     { trans: true, engine: true, model: true, year: true }, { trans: false, engine: true, model: true, year: true },
