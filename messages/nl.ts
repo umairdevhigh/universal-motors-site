@@ -112,6 +112,8 @@ const nl: Messages = {
   listing: {
     h1: 'Tweedehands {subject} uit {origin}',
     h1Target: 'Tweedehands {subject} uit {origin} voor {target}',
+    h1New: 'Nieuwe {subject} uit {origin}',
+    h1NewTarget: 'Nieuwe {subject} uit {origin} voor {target}',
     subjectAll: 'voertuigen',
     intro: 'Alle onderstaande voertuigen staan op ons terrein in {origin} of zijn op een veiling gekocht voor export. Prijzen zijn FOB in USD; vraag een CIF-offerte aan voor uw haven.',
     introTarget: 'Alleen voorraad die voldoet aan de invoerregels van {target} wordt getoond. Prijzen zijn FOB in USD; vraag een CIF-offerte aan voor {ports}.',

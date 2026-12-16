@@ -112,6 +112,8 @@ const fr: Messages = {
   listing: {
     h1: 'Stock {origin} : {subject} d’occasion',
     h1Target: 'Stock {origin} : {subject} d’occasion – destination {target}',
+    h1New: 'Stock {origin} : {subject} neufs',
+    h1NewTarget: 'Stock {origin} : {subject} neufs – destination {target}',
     subjectAll: 'véhicules',
     intro: 'Tous les véhicules ci-dessous se trouvent dans notre parc ({origin}) ou ont été achetés aux enchères pour l’exportation. Les prix sont FOB en USD ; demandez un devis CIF jusqu’à votre port.',
     introTarget: 'Seul le stock conforme aux règles d’importation de la destination {target} est affiché. Les prix sont FOB en USD ; demandez un devis CIF jusqu’à {ports}.',

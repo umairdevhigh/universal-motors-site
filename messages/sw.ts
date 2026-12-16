@@ -112,6 +112,8 @@ const sw: Messages = {
   listing: {
     h1: '{subject} ya Mtumba kutoka {origin}',
     h1Target: '{subject} ya Mtumba kutoka {origin} kwa {target}',
+    h1New: '{subject} Mapya kutoka {origin}',
+    h1NewTarget: '{subject} Mapya kutoka {origin} kwa {target}',
     subjectAll: 'magari',
     intro: 'Kila gari hapa chini liko katika yadi yetu ya {origin} au limenunuliwa mnadani kwa ajili ya kusafirishwa nje. Bei ni FOB kwa USD; omba bei ya CIF hadi bandari yako.',
     introTarget: 'Inaonyeshwa stoku inayokidhi masharti ya uingizaji ya {target} pekee. Bei ni FOB kwa USD; omba bei ya CIF hadi {ports}.',

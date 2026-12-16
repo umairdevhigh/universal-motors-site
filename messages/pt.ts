@@ -112,6 +112,8 @@ const pt: Messages = {
   listing: {
     h1: '{subject} em segunda mão · origem: {origin}',
     h1Target: '{subject} em segunda mão para {target} · origem: {origin}',
+    h1New: '{subject} novos · origem: {origin}',
+    h1NewTarget: '{subject} novos para {target} · origem: {origin}',
     subjectAll: 'veículos',
     intro: 'Todas as viaturas abaixo estão no nosso parque ({origin}) ou são compradas em leilão para exportação. Os preços são FOB em USD; peça uma cotação CIF para o seu porto.',
     introTarget: 'Só é apresentado o stock que cumpre as regras de importação de {target}. Os preços são FOB em USD; peça uma cotação CIF para {ports}.',

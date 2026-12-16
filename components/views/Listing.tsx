@@ -18,9 +18,10 @@ export function headingFor(lang: Lang, r: L) {
   const t = getMessages(lang);
   const subject = subjectOf(lang, r.scope);
   const origin = stockOrigin(lang, r.scope.stock);
+  const isNew = r.scope.condition === 'new';
   return r.target
-    ? fmt(t.listing.h1Target, { subject, origin, target: countryName(lang, r.target.iso) })
-    : fmt(t.listing.h1, { subject, origin });
+    ? fmt(isNew ? t.listing.h1NewTarget : t.listing.h1Target, { subject, origin, target: countryName(lang, r.target.iso) })
+    : fmt(isNew ? t.listing.h1New : t.listing.h1, { subject, origin });
 }
 
 function valueOf(x: Vehicle, k: FilterKey | 'brand' | 'body'): string | number | undefined {

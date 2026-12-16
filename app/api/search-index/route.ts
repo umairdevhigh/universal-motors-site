@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { isLang, type Lang } from '@/lib/config';
 import { countryName, getMessages } from '@/lib/i18n';
 import { brandName, filterValueLabel, modelName, stockLabel, vehicleName } from '@/lib/labels';
-import { pagesFor } from '@/lib/pages';
+import { allSearchListings, pagesFor } from '@/lib/pages';
+import { pathInLang } from '@/lib/route';
 import { headingFor } from '@/components/views/Listing';
 import { staticContent } from '@/components/views/Static';
 import { stockByCode } from '@/data/taxonomy';
@@ -33,7 +34,10 @@ function build(lang: Lang) {
   const t = getMessages(lang);
   // Country-scoped ladders are reachable from each country page; only their top levels are
   // suggested so model searches surface the stock pages and vehicles first.
-  return pagesFor(lang).filter(({ r }) => !(r.kind === 'listing' && r.target && (r.scope.brand || r.scope.body || r.scope.filters.model))).map(({ r, path }) => {
+  const base = pagesFor(lang);
+  const have = new Set(base.map((p) => p.path));
+  const extra = allSearchListings().map((r) => ({ r, path: pathInLang(r, lang)! })).filter((p) => p.path && !have.has(p.path));
+  return [...base, ...extra].filter(({ r }) => !(r.kind === 'listing' && r.target && (r.scope.brand || r.scope.body || r.scope.filters.model))).map(({ r, path }) => {
     switch (r.kind) {
       case 'home': return { k: 'page', t: 'Universal Motors', u: path, w: norm('universal motors home') };
       case 'static': { const c = staticContent(lang, r); return { k: 'page', t: c.title, u: path, w: norm(c.title + ' ' + c.description) }; }

@@ -112,6 +112,8 @@ const de: Messages = {
   listing: {
     h1: 'Gebrauchte {subject} aus {origin}',
     h1Target: 'Gebrauchte {subject} aus {origin} für {target}',
+    h1New: 'Neue {subject} aus {origin}',
+    h1NewTarget: 'Neue {subject} aus {origin} für {target}',
     subjectAll: 'Fahrzeuge',
     intro: 'Alle unten aufgeführten Fahrzeuge stehen auf unserem Gelände in {origin} oder wurden für den Export auf Auktionen erworben. Die Preise verstehen sich FOB in USD; fordern Sie ein CIF-Angebot für Ihren Hafen an.',
     introTarget: 'Angezeigt werden nur Fahrzeuge, die die Einfuhrbestimmungen für {target} erfüllen. Die Preise verstehen sich FOB in USD; fordern Sie ein CIF-Angebot für {ports} an.',

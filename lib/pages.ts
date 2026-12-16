@@ -57,6 +57,31 @@ export function allPages(): PageEntry[] {
   return out;
 }
 
+/** Every NON-EMPTY stock-country listing page that the site serves (200), including filter pages that
+ *  are noindex or below the sitemap gate (e.g. /japan-stock/used/cars/toyota/white/). The site search
+ *  uses this so visitors can reach every real page; sitemaps still use allPages() only. */
+let searchCache: Resolved[] | null = null;
+export function allSearchListings(): Resolved[] {
+  if (searchCache) return searchCache;
+  const seen = new Set<string>();
+  const out: Resolved[] = [];
+  const add = (scope: Scope) => {
+    const key = scopeSegments(scope).join('/');
+    if (seen.has(key)) return;
+    seen.add(key);
+    if (!listVehicles(scope).length) return;
+    out.push({ kind: 'listing', lang: 'en', scope });
+  };
+  for (const x of VEHICLES.filter((y) => y.status !== 'sold')) {
+    for (const d of DEPTHS) add(scopeOf(x, d));
+    for (const d of ['brand', 'body', 'model'] as const) for (const [k] of OPTION_VALUES) {
+      const v = x[k as 'steering'] as string | undefined;
+      if (v) { const b = scopeOf(x, d); add({ ...b, filters: { ...b.filters, [k]: v } }); }
+    }
+  }
+  return (searchCache = out);
+}
+
 export function pagesFor(lang: Lang, kind?: Kind) {
   return allPages().filter((p) => (!kind || p.kind === kind) && sitemapLangs(p.r).includes(lang))
     .map((p) => ({ ...p, path: pathInLang(p.r, lang)! }));

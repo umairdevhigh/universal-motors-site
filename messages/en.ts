@@ -113,6 +113,8 @@ const en = {
   listing: {
     h1: 'Used {subject} from {origin}',
     h1Target: 'Used {subject} from {origin} for {target}',
+    h1New: 'New {subject} from {origin}',
+    h1NewTarget: 'New {subject} from {origin} for {target}',
     subjectAll: 'vehicles',
     intro: 'Every vehicle below is in our {origin} yard or bought at auction for export. Prices are FOB in USD; ask for a CIF quotation to your port.',
     introTarget: 'Only stock that meets {target} import rules is shown. Prices are FOB in USD; ask for a CIF quotation to {ports}.',
