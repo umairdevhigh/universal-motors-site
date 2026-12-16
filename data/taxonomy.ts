@@ -87,6 +87,7 @@ export const STATIC_PAGES = [
   'how-to-buy',
   'how-to-pay',
   'faqs',
+  'testimonials',
   'contact-us',
   'global-offices',
   'privacy-policy',

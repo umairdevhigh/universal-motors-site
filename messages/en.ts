@@ -154,7 +154,7 @@ const en = {
     sampleNote: 'Sample record for this build. Specifications will be filled in from the live stock feed.'
   },
   home: {
-    eyebrow: 'Japanese used cars · shipped worldwide',
+    eyebrow: 'Global vehicle marketplace',
     h1: 'Quality Japanese used cars, inspected and shipped to your port',
     lead: 'Buy direct from our stock in Japan, the UAE and Thailand, plus about {auction} auction cars a week. Clear FOB prices in USD and a team that handles shipping, documents and delivery.',
     ctaBrowse: 'Browse Japanese stock',
@@ -304,6 +304,11 @@ const en = {
         'Pay by bank transfer. When payment is confirmed we reserve the car, complete inspection and book shipping.',
         'Receive your documents and collect the car at your port with your clearing agent.'
       ]
+    },
+    testimonials: {
+      title: 'Customer testimonials',
+      description: 'Video and written testimonials from Universal Motors customers around the world.',
+      body: []
     },
     'how-to-pay': {
       title: 'How to pay',

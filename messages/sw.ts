@@ -304,6 +304,11 @@ const sw: Messages = {
         'Pokea nyaraka zako na uchukue gari bandarini kwako pamoja na wakala wako wa forodha.'
       ]
     },
+    testimonials: {
+      title: 'Maoni ya wateja',
+      description: 'Maoni ya video na maandishi kutoka kwa wateja wa Universal Motors duniani kote.',
+      body: []
+    },
     'how-to-pay': {
       title: 'Jinsi ya kulipa',
       description: 'Njia na hatua za malipo unaponunua gari kutoka Universal Motors.',

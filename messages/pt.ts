@@ -304,6 +304,11 @@ const pt: Messages = {
         'Receba os seus documentos e levante o carro no seu porto com o seu despachante.'
       ]
     },
+    testimonials: {
+      title: 'Testemunhos de clientes',
+      description: 'Testemunhos em vídeo e escritos de clientes da Universal Motors em todo o mundo.',
+      body: []
+    },
     'how-to-pay': {
       title: 'Como pagar',
       description: 'Formas de pagamento e passos para comprar uma viatura na Universal Motors.',

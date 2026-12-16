@@ -1,3 +1,4 @@
+import { TESTI_I18N } from '@/data/testimonials';
 import { COMPANY, CURRENCIES, CURRENCY_CODES, LANGS, LANG_META, SHOW_PREVIEW_BANNER, type Lang } from '@/lib/config';
 import { countryName, fmt, getMessages, numberFmt } from '@/lib/i18n';
 import { brandName, stockLabel, vehicleName, type Crumb } from '@/lib/labels';
@@ -80,6 +81,7 @@ function Header({ lang, r, stock }: { lang: Lang; r: Resolved; stock: string }) 
           <a href={staticPath(lang, 'how-to-buy')}>{e.nav2.howToBuy}</a>
           <a href={staticPath(lang, 'how-to-pay')}>{t.nav.howToPay}</a>
           <a href={staticPath(lang, 'faqs')}>{t.nav.faqs}</a>
+          <a href={staticPath(lang, 'testimonials')}>{TESTI_I18N[lang].nav}</a>
           <a href={staticPath(lang, 'about-universal-motors')}>{e.nav2.about}</a>
         </div>
       </nav>

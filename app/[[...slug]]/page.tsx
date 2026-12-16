@@ -12,6 +12,7 @@ import { Shell } from '@/components/ui';
 import { HomeView } from '@/components/views/Home';
 import { headingFor, ListingView } from '@/components/views/Listing';
 import { ProductView } from '@/components/views/Product';
+import { TestimonialsView } from '@/components/views/Testimonials';
 import { staticContent, StaticView } from '@/components/views/Static';
 import { TargetView } from '@/components/views/Target';
 
@@ -73,7 +74,7 @@ export default async function Page(props: Props) {
   return (
     <Shell lang={lang} r={r} stock={stock}>
       {r.kind === 'home' && <HomeView lang={lang} stock={stock} />}
-      {r.kind === 'static' && <StaticView lang={lang} r={r} />}
+      {r.kind === 'static' && (r.page === 'testimonials' ? <TestimonialsView lang={lang} r={r} /> : <StaticView lang={lang} r={r} />)}
       {r.kind === 'target' && <TargetView lang={lang} r={r} />}
       {r.kind === 'listing' && <ListingView lang={lang} r={r} />}
       {r.kind === 'product' && <ProductView lang={lang} r={r} />}

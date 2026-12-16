@@ -29,6 +29,8 @@ export const LEGACY_MODEL_ID: Record<string, string> = { '56': 'aqua' };
 
 // Static pages
 export const LEGACY_STATIC: Record<string, string> = {
+  '/global/testimonial': '/testimonials/',
+  '/global/testimonials': '/testimonials/',
   '/global/about-universal-motors': '/about-universal-motors/',
   '/global/about-universal-motors?page=company profile': '/about-universal-motors/company-profile/',
   '/global/about-universal-motors?page=company-profile': '/about-universal-motors/company-profile/'

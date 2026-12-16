@@ -304,6 +304,11 @@ const es: Messages = {
         'Reciba sus documentos y retire el auto en su puerto con su agente de aduanas.'
       ]
     },
+    testimonials: {
+      title: 'Testimonios de clientes',
+      description: 'Testimonios en vídeo y escritos de clientes de Universal Motors de todo el mundo.',
+      body: []
+    },
     'how-to-pay': {
       title: 'Cómo pagar',
       description: 'Formas de pago y pasos para comprar un vehículo en Universal Motors.',

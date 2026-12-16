@@ -304,6 +304,11 @@ const de: Messages = {
         'Sie erhalten Ihre Dokumente und holen das Fahrzeug gemeinsam mit Ihrem Verzollungsagenten im Hafen ab.'
       ]
     },
+    testimonials: {
+      title: 'Kundenstimmen',
+      description: 'Video- und Textbewertungen von Universal-Motors-Kunden aus aller Welt.',
+      body: []
+    },
     'how-to-pay': {
       title: 'So bezahlen Sie',
       description: 'Zahlungsmethoden und Ablauf beim Fahrzeugkauf bei Universal Motors.',

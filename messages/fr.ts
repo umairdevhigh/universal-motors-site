@@ -304,6 +304,11 @@ const fr: Messages = {
         'Recevez vos documents et récupérez la voiture à votre port avec votre transitaire.'
       ]
     },
+    testimonials: {
+      title: 'Témoignages de clients',
+      description: 'Témoignages vidéo et écrits de clients de Universal Motors dans le monde entier.',
+      body: []
+    },
     'how-to-pay': {
       title: 'Comment payer',
       description: 'Moyens de paiement et étapes pour acheter un véhicule chez Universal Motors.',

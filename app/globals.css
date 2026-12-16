@@ -491,3 +491,48 @@ code { font: 600 .85em/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .vcard__meta { min-height: 2.6em; }
 .vcard__foot { margin-top: auto; }
 .vcard__more { margin-top: .5rem; }
+
+/* ---- hero (reference match) ---- */
+.hero--ref { position: relative; overflow: hidden; padding-top: clamp(2.5rem, 6vw, 5rem); background: #0a1a33; }
+.hero--photo { background-size: cover; background-position: center; }
+.hero__scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .9; }
+.hero--ref > .wrap { position: relative; z-index: 1; }
+.hero--ref .hero__copy { max-width: 720px; }
+.hero--ref h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.08; font-weight: 800; max-width: none; }
+.hero--ref h1 em { display: block; }
+.hero--ref .lead { max-width: 52ch; font-size: 1.08rem; }
+.eyebrow--dash { color: var(--orange); display: flex; align-items: center; gap: .6rem; }
+.eyebrow--dash::before { content: ''; width: 28px; height: 2px; background: var(--orange); }
+.hero--ref .cta-row .btn { display: inline-flex; align-items: center; gap: .5rem; }
+.hero--ref .btn--outline { color: #fff; border-color: rgba(255,255,255,.55); background: transparent; }
+.hero--ref .stats { background: rgba(255,255,255,.14); backdrop-filter: blur(4px); }
+.hero--ref .stats > div { background: rgba(10,26,51,.72); }
+.originbar { background: #fff; border-bottom: 1px solid var(--line); }
+.originbar__in { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; padding-block: .9rem; }
+.originbar__title { margin: 0; font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 800; color: var(--ink-2); }
+.originbar__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; }
+.originbar__list a { color: var(--ink); font-weight: 700; display: inline-flex; align-items: center; gap: .4rem; }
+.originbar__list a:hover { color: var(--orange-d); }
+.originbar__list small { background: #eef2f7; border-radius: 999px; padding: .05rem .5rem; font-weight: 700; color: var(--ink-2); }
+
+/* ---- testimonials ---- */
+.prose--wide { max-width: 1100px; }
+.qgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin: 1rem 0 2rem; }
+.qgrid--3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: 1.2rem; }
+.quote { margin: 0; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: var(--r); padding: 1rem 1.2rem; }
+.quote p { margin: 0 0 .6rem; font-style: italic; }
+.quote footer { font-weight: 700; color: var(--ink-2); font-size: .9rem; }
+.vt__filters { display: flex; flex-wrap: wrap; gap: .4rem; margin: .8rem 0 1.2rem; }
+.vt__filters button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: .35rem .8rem; font: 600 .85rem var(--font); cursor: pointer; color: var(--ink); }
+.vt__filters button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.vt__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.1rem; }
+.vt__grid--3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.vt { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.vt__frame { position: relative; aspect-ratio: 16 / 9; background: #0a1a33; }
+.vt__frame iframe, .vt__play { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vt__play { padding: 0; cursor: pointer; background: #0a1a33; }
+.vt__play img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vt__btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 54px; height: 54px; border-radius: 50%; background: var(--orange); color: var(--navy); display: grid; place-items: center; font-size: 1.2rem; padding-left: 4px; }
+.vt figcaption { display: flex; flex-direction: column; padding: .6rem .9rem .8rem; }
+.vt figcaption span { color: var(--ink-2); font-size: .85rem; }
+.originbar__list a { text-decoration: none; }

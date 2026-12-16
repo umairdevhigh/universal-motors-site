@@ -304,6 +304,11 @@ const nl: Messages = {
         'Ontvang uw documenten en haal de auto samen met uw inklaringsagent op in uw haven.'
       ]
     },
+    testimonials: {
+      title: 'Klantervaringen',
+      description: 'Video- en tekstervaringen van klanten van Universal Motors over de hele wereld.',
+      body: []
+    },
     'how-to-pay': {
       title: 'Zo betaalt u',
       description: 'Betaalmethoden en stappen voor de aankoop van een voertuig bij Universal Motors.',

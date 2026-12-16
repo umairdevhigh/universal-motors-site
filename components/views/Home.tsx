@@ -8,7 +8,12 @@ import { BODY_TYPES, BRANDS, type StockCountryCode } from '@/data/taxonomy';
 import { VEHICLES } from '@/data/vehicles';
 import { getExtra } from '@/lib/extra';
 import { staticPath } from '@/lib/route';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { Finder } from '../Extras';
+import { VideoCard } from '../Testimonials';
+import { TESTI_I18N, VIDEO_TESTIMONIALS, WRITTEN_TESTIMONIALS } from '@/data/testimonials';
+import { HeroScene } from '../HeroScene';
 import { SideRail } from '../SideRail';
 import { stockOptions, VehicleGrid } from '../ui';
 
@@ -25,6 +30,10 @@ const REGION_LABEL: Record<Region, Record<Lang, string>> = {
   europe: { en: 'Europe', fr: 'Europe', es: 'Europa', pt: 'Europa', sw: 'Ulaya', de: 'Europa', nl: 'Europa', pl: 'Europa' }
 };
 
+
+const HOME_VIDEOS = ['XVTATUCWfzw', 'n_eKxt1M3yM', 'xJ7NVnTf-nI'].map((id) => VIDEO_TESTIMONIALS.find((v) => v.id === id)!);
+// Optional: drop the client's hero photo at public/hero.jpg and it is used automatically.
+const heroPhoto = existsSync(join(process.cwd(), 'public', 'hero.jpg'));
 
 export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode }) {
   const t = getMessages(lang);
@@ -74,29 +83,32 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
 
   return (
     <>
-      <section className="hero hero--ref">
+      <section className={`hero hero--ref${heroPhoto ? ' hero--photo' : ''}`} style={heroPhoto ? { backgroundImage: 'linear-gradient(90deg, rgba(8,20,40,.92) 0%, rgba(8,20,40,.7) 45%, rgba(8,20,40,.25) 100%), url(/hero.jpg)' } : undefined}>
+        {!heroPhoto && <HeroScene />}
         <div className="wrap hero__in">
           <div className="hero__copy">
-            <p className="eyebrow eyebrow--light">{h.eyebrow}</p>
+            <p className="eyebrow eyebrow--dash">{h.eyebrow}</p>
             <h1>{e.hero.h1a} <em>{e.hero.h1b}</em></h1>
             <p className="lead">{e.hero.sub}</p>
             <div className="cta-row">
-              <a className="btn btn--primary" href="#find">{e.hero.find}</a>
+              <a className="btn btn--primary" href="#find"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg> {e.hero.find}</a>
               <a className="btn btn--outline" href={staticPath(lang, 'how-to-buy')}>{e.hero.how}</a>
             </div>
           </div>
-        </div>
-        <div className="wrap">
-          <p className="tiles__title">{e.hero.tilesTitle}</p>
-          <ul className="ctiles">
-            {stockTiles.map((o) => <li key={o.code}><a href={o.href}><b>{o.label}</b><small>{o.count}</small></a></li>)}
-          </ul>
         </div>
         <div className="wrap stats">
           <div><b>{COMPANY.totalStockLabel}</b><span>{h.stat1}</span></div>
           <div><b>{COMPANY.shipping.roroPerMonth}</b><span>{h.stat2}</span></div>
           <div><b>{COMPANY.shipping.containerPerMonth}</b><span>{h.stat3}</span></div>
           <div><b>{TARGET_COUNTRIES.length}</b><span>{h.stat4}</span></div>
+        </div>
+      </section>
+      <section className="originbar" aria-label={e.hero.tilesTitle}>
+        <div className="wrap originbar__in">
+          <p className="originbar__title">{e.hero.tilesTitle}</p>
+          <ul className="originbar__list">
+            {stockTiles.map((o) => <li key={o.code}><a href={o.href}>{o.label}<small>{o.count}</small></a></li>)}
+          </ul>
         </div>
       </section>
 
@@ -152,7 +164,13 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
 
       <section className="wrap block" id="stories">
         <h2>{e.stories.title}</h2>
-        <p className="muted notice">{e.stories.empty}</p>
+        <div className="qgrid qgrid--3">
+          {WRITTEN_TESTIMONIALS.slice(0, 3).map((q) => <blockquote key={q.name} className="quote"><p>“{q.text}”</p><footer>— {q.name}</footer></blockquote>)}
+        </div>
+        <div className="vt__grid vt__grid--3">
+          {HOME_VIDEOS.map((v) => <VideoCard key={v.id} v={v} play={TESTI_I18N[lang].play} />)}
+        </div>
+        <p><a href={staticPath(lang, 'testimonials')}>{TESTI_I18N[lang].viewAll} →</a></p>
       </section>
 
       <section className="wrap block" id="guides">

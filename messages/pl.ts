@@ -304,6 +304,11 @@ const pl: Messages = {
         'Otrzymują Państwo dokumenty i odbierają samochód w porcie wraz ze swoją agencją celną.'
       ]
     },
+    testimonials: {
+      title: 'Opinie klientów',
+      description: 'Opinie wideo i pisemne klientów Universal Motors z całego świata.',
+      body: []
+    },
     'how-to-pay': {
       title: 'Jak zapłacić',
       description: 'Metody płatności i kolejne kroki przy zakupie pojazdu w Universal Motors.',
