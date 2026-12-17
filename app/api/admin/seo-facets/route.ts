@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { ADMIN_COOKIE, verifyToken } from '@/lib/adminAuth';
 import { seoStats } from '@/lib/seoStats';
-import { listVehicles, listingIndexable, resolvePath, type Resolved } from '@/lib/route';
+import { listVehicles, listingIndexable, resolvePath } from '@/lib/route';
 import { listFacetPolicies, saveFacetPolicy, type FacetDirective } from '@/lib/facetPolicyStore';
 
 export const runtime = 'nodejs';
