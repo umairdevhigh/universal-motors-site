@@ -1,5 +1,3 @@
-import type { Status } from '@/data/vehicles';
-
 export type LeadStatus = 'new' | 'contacted' | 'quoted' | 'negotiation' | 'converted' | 'lost';
 export type EnquiryLead = {
   id: string;
