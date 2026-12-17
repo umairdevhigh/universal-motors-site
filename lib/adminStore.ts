@@ -93,12 +93,15 @@ export async function readEnquiries(): Promise<(EnquiryLead & { pathname: string
     hasMore = !!page.hasMore;
     cursor = page.cursor;
   }
-  const rows = await Promise.all(paths.map(async (pathname) => {
-    const lead = await readPath(pathname);
-    return lead ? { ...lead, pathname } : null;
-  }));
-  return rows.filter((row): row is EnquiryLead & { pathname: string } => !!row)
-    .sort((a, b) => Date.parse(b.receivedAt) - Date.parse(a.receivedAt));
+  const rows: (EnquiryLead & { pathname: string })[] = [];
+  for (let i = 0; i < paths.length; i += 12) {
+    const batch = await Promise.all(paths.slice(i, i + 12).map(async (pathname) => {
+      const lead = await readPath(pathname);
+      return lead ? { ...lead, pathname } : null;
+    }));
+    rows.push(...batch.filter((row): row is EnquiryLead & { pathname: string } => !!row));
+  }
+  return rows.sort((a, b) => Date.parse(b.receivedAt) - Date.parse(a.receivedAt));
 }
 
 export async function updateEnquiryStatus(pathname: string, status: LeadStatus) {
