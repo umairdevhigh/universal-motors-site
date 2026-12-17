@@ -1,9 +1,11 @@
 import type { BodyType, Colour, Condition, Drivetrain, Fuel, StockCountryCode, Steering, Transmission, VType } from './taxonomy';
+import { CURRENT_INVENTORY } from './current-inventory.generated';
 
 export type Status = 'available' | 'reserved' | 'sold';
 
 export interface Vehicle {
   stockId: string; // unique, permanent; lowercased in URLs
+  imageUrl?: string; // verified image URL from the live inventory record
   type: VType;
   stockCountry: StockCountryCode;
   condition: Condition;
@@ -131,7 +133,9 @@ const NEW_DEMO: Vehicle[] = [
   n({ stockId: 'JPDT09908', brand: 'isuzu', model: 'elf', modelName: 'Elf', body: 'truck', type: 'trucks', year: 2026, priceUsd: 33500, mileageKm: 10, engineCc: 3000, transmission: 'manual', fuel: 'diesel', steering: 'right-hand', colour: 'white', doors: 2, seats: 3, status: 'available' })
 ];
 
-export const VEHICLES: Vehicle[] = [...LIVE, ...REPORT, ...DEMO, ...NEW_DEMO];
+const FALLBACK_VEHICLES: Vehicle[] = [...LIVE, ...REPORT, ...DEMO, ...NEW_DEMO];
+// Prefer the freshly scraped public inventory; retain the curated catalogue if the source is unavailable at build time.
+export const VEHICLES: Vehicle[] = CURRENT_INVENTORY.length ? CURRENT_INVENTORY : FALLBACK_VEHICLES;
 
 export const byStockId = new Map(VEHICLES.map((x) => [x.stockId.toLowerCase(), x]));
 export const byLegacyId = new Map(VEHICLES.filter((x) => x.legacyId).map((x) => [x.legacyId!, x]));
