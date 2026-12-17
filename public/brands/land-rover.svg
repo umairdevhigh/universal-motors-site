@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 100" role="img" aria-labelledby="title">
   <title id="title">Land Rover</title>
-  <ellipse cx="80" cy="50" rx="73" ry="42" fill="#0b5b35"/>
-  <ellipse cx="80" cy="50" rx="68" ry="37" fill="none" stroke="#fff" stroke-width="2.5"/>
-  <path d="M34 33h18v6H41v9h10v6H41v9h12v6H34zM58 33h8v30h15v6H58zM86 33h8v36h-8zM102 33h8v30h15v6h-23z" fill="#fff"/>
-  <path d="M50 75h60" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="90" cy="50" rx="84" ry="44" fill="#0b5b35"/>
+  <ellipse cx="90" cy="50" rx="78" ry="38" fill="none" stroke="#fff" stroke-width="2"/>
+  <text x="90" y="55" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="1.2" text-anchor="middle">LAND ROVER</text>
+  <path d="M52 66h76" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
 </svg>
