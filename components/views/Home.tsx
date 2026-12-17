@@ -11,6 +11,8 @@ import { staticPath } from '@/lib/route';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { Flag } from '../Flag';
+import { RightRail } from '../RightRail';
+import { REGION_LABEL } from '@/lib/regions';
 import { Finder } from '../Extras';
 import { VideoCard } from '../Testimonials';
 import { TESTI_I18N, VIDEO_TESTIMONIALS, WRITTEN_TESTIMONIALS } from '@/data/testimonials';
@@ -18,18 +20,6 @@ import { HeroScene } from '../HeroScene';
 import { SideRail } from '../SideRail';
 import { stockOptions, VehicleGrid } from '../ui';
 
-const REGION_LABEL: Record<Region, Record<Lang, string>> = {
-  'east-africa': { en: 'East Africa', fr: 'Afrique de l’Est', es: 'África Oriental', pt: 'África Oriental', sw: 'Afrika Mashariki', de: 'Ostafrika', nl: 'Oost-Afrika', pl: 'Afryka Wschodnia' },
-  'southern-africa': { en: 'Southern Africa', fr: 'Afrique australe', es: 'África austral', pt: 'África Austral', sw: 'Kusini mwa Afrika', de: 'Südliches Afrika', nl: 'Zuidelijk Afrika', pl: 'Afryka Południowa' },
-  'west-africa': { en: 'West Africa', fr: 'Afrique de l’Ouest', es: 'África Occidental', pt: 'África Ocidental', sw: 'Afrika Magharibi', de: 'Westafrika', nl: 'West-Afrika', pl: 'Afryka Zachodnia' },
-  'central-africa': { en: 'Central Africa', fr: 'Afrique centrale', es: 'África Central', pt: 'África Central', sw: 'Afrika ya Kati', de: 'Zentralafrika', nl: 'Centraal-Afrika', pl: 'Afryka Środkowa' },
-  'north-africa': { en: 'North Africa', fr: 'Afrique du Nord', es: 'África del Norte', pt: 'Norte de África', sw: 'Afrika Kaskazini', de: 'Nordafrika', nl: 'Noord-Afrika', pl: 'Afryka Północna' },
-  caribbean: { en: 'Caribbean', fr: 'Caraïbes', es: 'Caribe', pt: 'Caraíbas', sw: 'Karibiani', de: 'Karibik', nl: 'Caribisch gebied', pl: 'Karaiby' },
-  'central-america': { en: 'Central America', fr: 'Amérique centrale', es: 'Centroamérica', pt: 'América Central', sw: 'Amerika ya Kati', de: 'Mittelamerika', nl: 'Midden-Amerika', pl: 'Ameryka Środkowa' },
-  'south-america': { en: 'South America', fr: 'Amérique du Sud', es: 'Sudamérica', pt: 'América do Sul', sw: 'Amerika Kusini', de: 'Südamerika', nl: 'Zuid-Amerika', pl: 'Ameryka Południowa' },
-  'north-america': { en: 'North America', fr: 'Amérique du Nord', es: 'Norteamérica', pt: 'América do Norte', sw: 'Amerika Kaskazini', de: 'Nordamerika', nl: 'Noord-Amerika', pl: 'Ameryka Północna' },
-  europe: { en: 'Europe', fr: 'Europe', es: 'Europa', pt: 'Europa', sw: 'Ulaya', de: 'Europa', nl: 'Europa', pl: 'Europa' }
-};
 
 
 const HOME_VIDEOS = ['XVTATUCWfzw', 'n_eKxt1M3yM', 'xJ7NVnTf-nI'].map((id) => VIDEO_TESTIMONIALS.find((v) => v.id === id)!);
@@ -84,7 +74,7 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
 
   return (
     <>
-      <section className={`hero hero--ref${heroPhoto ? ' hero--photo' : ''}`} style={heroPhoto ? { backgroundColor: '#1f2347', backgroundImage: 'linear-gradient(90deg, #1f2347 0%, rgba(31,35,71,.94) 32%, rgba(31,35,71,.35) 58%, rgba(31,35,71,0) 75%), url(/hero.jpg)', backgroundPosition: 'right center', backgroundSize: 'cover', backgroundRepeat: 'no-repeat' } : undefined}>
+      <section className={`hero hero--ref${heroPhoto ? ' hero--photo' : ''}`} style={heroPhoto ? { backgroundColor: '#1f2347', backgroundImage: 'linear-gradient(90deg, #1f2347 0%, rgba(31,35,71,.94) 32%, rgba(31,35,71,.35) 58%, rgba(31,35,71,0) 75%), url(/hero.jpg)', backgroundPosition: 'right bottom', backgroundSize: 'auto 100%', backgroundRepeat: 'no-repeat' } : undefined}>
         {!heroPhoto && <HeroScene />}
         <div className="wrap hero__in">
           <div className="hero__copy">
@@ -118,7 +108,7 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
         <ul className="truststrip">{[e.trust.t1, e.trust.t2, e.trust.t3, e.trust.t4].map((x) => <li key={x}>{x}</li>)}</ul>
       </section>
 
-      <div className="wrap block withrail">
+      <div className="wrap block withrail withrail--3">
         <SideRail lang={lang} stock="japan" showStock />
         <div className="hmain">
         <Section id="japan" title={e.sections.jp} items={secJapan} href={listingPath(lang, { stock: 'japan', condition: 'used', type: 'cars', filters: {} })} />
@@ -127,6 +117,7 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
         <Section title={e.sections.sgth} items={secSgTh} href={listingPath(lang, { stock: 'thailand', condition: 'used', type: 'cars', filters: {} })} />
         <Section title={e.sections.mach} items={secMach} href={listingPath(lang, { stock: 'china', condition: 'used', type: 'machinery', filters: {} })} />
         </div>
+        <RightRail lang={lang} />
       </div>
 
       <section className="dest" id="destinations">

@@ -1,3 +1,4 @@
+import { RightRail } from '../RightRail';
 import { Flag } from '../Flag';
 import { stockByCode } from '@/data/taxonomy';
 import { COMPANY, type Lang } from '@/lib/config';
@@ -88,7 +89,7 @@ export function TargetView({ lang, r }: { lang: Lang; r: T }) {
         </div>
       </section>
 
-      <div className="wrap csections withrail">
+      <div className="wrap csections withrail withrail--3">
         <SideRail lang={lang} stock={primaryStock} target={c} />
         <div className="cmain">
         {/* 2 · Inventory */}
@@ -173,6 +174,7 @@ export function TargetView({ lang, r }: { lang: Lang; r: T }) {
           </div>
         </section>
         </div>
+        <RightRail lang={lang} />
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqLd)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'WebPage', name: fmt(ct.h1, vars), url: abs(targetPath(lang, c)), inLanguage: lang, about: { '@type': 'Country', name } })} />

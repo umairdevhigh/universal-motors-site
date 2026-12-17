@@ -35,8 +35,8 @@ export function SideRail({ lang, stock = 'japan', target, showStock = false }: {
     <aside className="rail" aria-label={`${rail.makes} / ${rail.filters}`}>
       <section className="rail__box">
         <h2>{rail.makes}</h2>
-        <ul className="linklist">
-          {top(pool, (x) => x.brand, 10).map(([b, n]) => <li key={b}><a href={to({ ...base, brand: b })}>{brandName(b)}<span>{numberFmt(lang, n)}</span></a></li>)}
+        <ul className="mktiles">
+          {top(pool, (x) => x.brand, 12).map(([b, n]) => <li key={b}><a href={to({ ...base, brand: b })}><i aria-hidden="true">{brandName(b).charAt(0)}</i><b>{brandName(b)}</b><span>{numberFmt(lang, n)}</span></a></li>)}
         </ul>
       </section>
       <section className="rail__box">
