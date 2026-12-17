@@ -41,6 +41,8 @@ export const BRANDS: Record<string, { name: string; japanese: boolean }> = {
   caterpillar: { name: 'Caterpillar', japanese: false },
   doosan: { name: 'Doosan', japanese: false },
   bmw: { name: 'BMW', japanese: false },
+  'land-rover': { name: 'Land Rover', japanese: false },
+  hyundai: { name: 'Hyundai', japanese: false },
   kia: { name: 'KIA', japanese: false }
 };
 
