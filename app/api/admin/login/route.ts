@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ADMIN_COOKIE, SESSION_HOURS, checkCredentials, makeToken } from '@/lib/adminAuth';
 
-// Best-effort brute-force brake (per server instance): 5 failures / 10 minutes / IP.
 const fails = new Map<string, { n: number; t: number }>();
 
 export async function POST(req: Request) {
@@ -19,7 +18,7 @@ export async function POST(req: Request) {
     return NextResponse.redirect(new URL('/admin/login/?e=1', req.url), 303);
   }
   fails.delete(ip);
-  const res = NextResponse.redirect(new URL('/admin/seo/', req.url), 303);
+  const res = NextResponse.redirect(new URL('/admin/', req.url), 303);
   res.cookies.set(ADMIN_COOKIE, await makeToken(), {
     httpOnly: true, secure: new URL(req.url).protocol === 'https:', sameSite: 'strict', path: '/', maxAge: SESSION_HOURS * 3600
   });
