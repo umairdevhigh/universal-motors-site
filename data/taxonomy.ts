@@ -43,7 +43,9 @@ export const BRANDS: Record<string, { name: string; japanese: boolean }> = {
   bmw: { name: 'BMW', japanese: false },
   'land-rover': { name: 'Land Rover', japanese: false },
   hyundai: { name: 'Hyundai', japanese: false },
-  kia: { name: 'KIA', japanese: false }
+  kia: { name: 'KIA', japanese: false },
+  mercedes: { name: 'Mercedes-Benz', japanese: false },
+  'mercedes-benz': { name: 'Mercedes-Benz', japanese: false }
 };
 
 export const BODY_TYPES = [
