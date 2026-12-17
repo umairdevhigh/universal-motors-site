@@ -85,6 +85,69 @@ for (let i = 0; i < hrefs.length; i += 6) {
     else failed.push({ path: hrefs[i + j], reason: String(result.reason) });
   }
 }
+// The homepage also embeds a larger JSON stock payload than the featured cards expose.
+ // Import valid records from that payload as well; this currently surfaces additional dealer trucks
+ // that have no visible "View Full Details" card link on the homepage.
+const embeddedStart = '{\\\"stockId\\\":';
+const embeddedNext = '},{\\\"stockId\\\":';
+const knownStockIds = new Set(records.map((r) => r.stockId));
+let embeddedImported = 0;
+for (const match of html.matchAll(/stockCode/g)) {
+  const index = match.index ?? -1;
+  if (index < 0) continue;
+  const start = html.lastIndexOf(embeddedStart, index);
+  if (start < 0) continue;
+  const next = html.indexOf(embeddedNext, index);
+  const arrayEnd = html.indexOf('}]', index);
+  const end = next >= 0 && (arrayEnd < 0 || next < arrayEnd) ? next + 1 : arrayEnd;
+  if (end <= start) continue;
+  try {
+    const raw = html.slice(start, end);
+    const car = JSON.parse(JSON.parse('"' + raw + '"'));
+    const stockId = String(car.stockCode || '').trim();
+    if (!/^(JP|AE|TH|SG|CN|KR|UK|US)D[CTM]\\d{5}$/.test(stockId) || knownStockIds.has(stockId)) continue;
+    const typeCode = stockId[3];
+    const type = typeCode === 'T' ? 'trucks' : typeCode === 'M' ? 'machinery' : 'cars';
+    const location = car.locationName || 'Japan';
+    const make = String(car.makeName || '').trim();
+    const modelName = String(car.modelName || car.listingTitle || '').trim();
+    const status = car.purchasedBy ? 'sold' : car.isReserved ? 'reserved' : car.isActive === false ? 'sold' : 'available';
+    const item = {
+      stockId,
+      type,
+      stockCountry: country[location] || 'japan',
+      condition: String(car.conditionType).toLowerCase() === 'new' ? 'new' : 'used',
+      brand: slug(make),
+      model: slug(modelName),
+      modelName,
+      body: type === 'trucks' ? 'truck' : type === 'machinery' ? 'excavator' : (bodyMap[car.typeOfBody] || 'suv'),
+      year: number(car.year) || new Date().getFullYear(),
+      priceUsd: number(car.price) ?? null,
+      mileageKm: type === 'machinery' ? undefined : number(car.mileage),
+      hours: type === 'machinery' ? number(car.operationHours ?? car.hours) : undefined,
+      engineCc: number(car.engineSize),
+      transmission: car.transmissionName === 'Manual' ? 'manual' : car.transmissionName === 'Automatic' ? 'automatic' : type === 'cars' ? 'automatic' : 'manual',
+      fuel: fuelMap[car.typeOfFuel] || (type === 'cars' ? 'petrol' : 'diesel'),
+      drivetrain: car.drivetrainType === '4WD' ? '4wd' : '2wd',
+      steering: car.typeOfSteering === 'Left Hand' || car.steeringTypeId === 2 ? 'left-hand' : car.typeOfSteering === 'Right Hand' || car.steeringTypeId === 1 ? 'right-hand' : ['Japan', 'Thailand', 'Singapore'].includes(location) ? 'right-hand' : 'left-hand',
+      colour: colourMap[car.colorName],
+      doors: number(car.noOfDoors),
+      seats: number(car.noOfSeats),
+      status,
+      addedAt: String(car.createdOn || new Date().toISOString()).slice(0, 10),
+      imageUrl: car.imageUrl
+    };
+    for (const key of Object.keys(item)) if (item[key] === undefined || item[key] === null || item[key] === '') delete item[key];
+    if (!item.stockId || !item.imageUrl || !item.brand || !item.modelName) continue;
+    records.push(item);
+    knownStockIds.add(stockId);
+    embeddedImported++;
+  } catch {
+    // Ignore non-record stockCode occurrences and malformed embedded fragments.
+  }
+}
+console.log("Universal Motors embedded payload: " + embeddedImported + " additional products imported.");
+
 const failures = failed.length;
 const unique = [...new Map(records.map((r) => [r.stockId, r])).values()];
 if (unique.length < 10) {
