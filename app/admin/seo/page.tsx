@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { seoStats } from '@/lib/seoStats';
 import { LANG_META, NOINDEX, SITE_URL, GA4_ID } from '@/lib/config';
+import FacetUrlManager from '@/components/admin/FacetUrlManager';
 
 export const metadata: Metadata = { title: 'SEO dashboard', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
@@ -40,6 +41,8 @@ export default function Page() {
         <p className="adm__note">Rule (Index/Crawl/Facet report): INDEX = Make AND (not restricted OR body OR model). Pages up to the vehicle-type layer are always indexable; empty combinations return 404. Census covers stock-country listing pages; target-country pages mirror them.</p>
         <details><summary>Noindex listing combinations ({c.noindex.length})</summary><ul className="adm__list">{c.noindex.slice(0, 80).map((r) => <li key={r.path}><code>{r.path}</code> <span>{r.count} vehicle{r.count > 1 ? 's' : ''}</span></li>)}</ul></details>
       </section>
+
+      <FacetUrlManager />
 
       <section><h2>2. Sitemap totals per language</h2>
         <table className="adm__table"><thead><tr><th>Language</th>{s.kinds.map((k) => <th key={k}>{kindLabel[k]}</th>)}<th>Total</th></tr></thead>
