@@ -98,7 +98,7 @@ export function ProductView({ lang, r }: { lang: Lang; r: P }) {
         {x.status === 'reserved' && <p className="alert">{t.product.reservedNote}</p>}
         <div className="product__top">
           <div className="product__media">
-            <CarArt body={x.body} colour={x.colour} label={`${name} ${x.year}`} />
+            {x.imageUrl ? <img className="product__photo" src={x.imageUrl} alt={`${name} ${x.year}`} loading="eager" decoding="async" /> : <CarArt body={x.body} colour={x.colour} label={`${name} ${x.year}`} />}
             {x.demo && <p className="note">{t.product.sampleNote}</p>}
           </div>
           <div className="product__info">
