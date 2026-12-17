@@ -6,12 +6,22 @@ const html = await fetch(origin + "/", { headers, signal: AbortSignal.timeout(25
   if (!r.ok) throw new Error("Homepage request failed: " + r.status);
   return r.text();
 });
-const hrefs = [...new Set([...html.matchAll(/href="([^"]*\/(?:cars|trucks|machinery)\/\d+)"/g)]
-  .map((m) => m[1].replace(/&amp;/g, "&").replace(/\s+/g, "")))];
+const homepageLinks = [...html.matchAll(/href="([^"]*\/(?:cars|trucks|machinery)\/\d+)"/g)]
+  .map((m) => m[1].replace(/&amp;/g, "&").replace(/\s+/g, ""));
+// The official sitemap is the broadest published inventory source; homepage cards are only a small featured subset.
+const sitemapResponse = await fetch(origin + "/detail-001-sitemap.xml", { headers, signal: AbortSignal.timeout(25000) });
+const sitemapText = sitemapResponse.ok ? await sitemapResponse.text() : "";
+const sitemapLinks = [...sitemapText.matchAll(/<loc>(.*?)<\/loc>/g)]
+  .map((m) => {
+    try { return new URL(m[1].trim()).pathname; } catch { return ""; }
+  })
+  .filter((path) => /\/(?:cars|trucks|machinery)\/\d+$/.test(path));
+const hrefs = [...new Set([...sitemapLinks, ...homepageLinks])];
 if (hrefs.length < 10) {
-  console.warn("Inventory sync skipped: too few public product links (" + hrefs.length + "). Keeping last generated snapshot.");
+  console.warn("Inventory sync skipped: too few published product URLs (" + hrefs.length + "). Keeping last generated snapshot.");
   process.exit(0);
 }
+console.log("Universal Motors published sitemap: " + sitemapLinks.length + " product URLs discovered.");
 const slug = (s) => String(s || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const number = (v) => v == null || v === "" ? undefined : Number(v);
 const country = { Japan: "japan", "United Arab Emirates": "uae", Thailand: "thailand", China: "china", Singapore: "singapore", "South Korea": "south-korea", Germany: "germany", "United Kingdom": "uk", "United States": "usa" };
