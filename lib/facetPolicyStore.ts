@@ -1,5 +1,3 @@
-import { createHash } from 'node:crypto';
-
 export type FacetDirective = 'index' | 'noindex';
 export type FacetPolicy = { path: string; directive: FacetDirective; updatedAt: string };
 type PolicyFile = { policies: Record<string, FacetPolicy> };
