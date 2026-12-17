@@ -4,6 +4,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { COOKIE } from '@/lib/config';
 import { Flag } from './Flag';
 
 // ---------------------------------------------------------------- analytics (report p.24)
@@ -84,7 +85,7 @@ export function StockSelector({ label, help, options, initial }: { label: string
   const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const c = readCookie('um_stock');
+    const c = readCookie(COOKIE.stock);
     if (c) setSel(c);
     const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
     document.addEventListener('click', close);
@@ -103,7 +104,7 @@ export function StockSelector({ label, help, options, initial }: { label: string
           {options.map((o) => (
             <a key={o.code} href={o.href} role="menuitem" className={o.code === sel ? 'is-active' : ''}
               onClick={(e) => {
-                writeCookie('um_stock', o.code);
+                writeCookie(COOKIE.stock, o.code);
                 setSel(o.code);
                 track('select_stock_country', { stock_country: o.code });
                 if (e.metaKey || e.ctrlKey) return;
@@ -146,7 +147,7 @@ export function SearchBox({ lang, labels, stock }: { lang: string; labels: { pla
   const results = useMemo(() => {
     if (!items || q.trim().length < 2) return [];
     const terms = q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/\s+/).filter(Boolean);
-    const sel = (typeof document !== 'undefined' && readCookie('um_stock')) || stock;
+    const sel = (typeof document !== 'undefined' && readCookie(COOKIE.stock)) || stock;
     const order = { page: 0, archive: 1, filter: 2, listing: 3 };
     const scored = items
       .map((it) => {
@@ -272,4 +273,88 @@ export function EnquiryForm({ labels, countries, defaultCountry, vehicle, lang, 
       )}
     </form>
   );
+}
+
+// ---------------------------------------------------------------- destination selector + live clocks + inner stock bar
+export function DestSelector({ label, help, globalLabel, options, initial }: { label: string; help: string; globalLabel: string; options: { slug: string; iso: string; label: string }[]; initial: string }) {
+  const [sel, setSel] = useState(initial);
+  const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const c = readCookie(COOKIE.dest);
+    if (c) setSel(c);
+    const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('click', close);
+    return () => document.removeEventListener('click', close);
+  }, []);
+  const choose = (slug: string) => {
+    writeCookie(COOKIE.dest, slug);
+    setSel(slug);
+    setOpen(false);
+    track('select_destination', { destination: slug });
+    router.refresh();
+  };
+  const cur = options.find((o) => o.slug === sel);
+  return (
+    <div className="dd" ref={ref}>
+      <button type="button" className="dd__btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className="sel__label">{label}</span>
+        <span className="flagname">{cur ? <><Flag iso={cur.iso} />{cur.label}</> : globalLabel}</span>
+      </button>
+      {open && (
+        <div className="dd__menu dd__menu--scroll" role="menu">
+          <p className="dd__help">{help}</p>
+          <button type="button" role="menuitem" className={`dd__item${!cur ? ' is-active' : ''}`} onClick={() => choose('global')}>{globalLabel}</button>
+          {options.map((o) => (
+            <button type="button" role="menuitem" key={o.slug} className={`dd__item${o.slug === sel ? ' is-active' : ''}`} onClick={() => choose(o.slug)}>
+              <span className="flagname"><Flag iso={o.iso} />{o.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function WorldClocks({ items }: { items: { tz: string; iso: string; label: string }[] }) {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    setNow(new Date());
+    const id = setInterval(() => setNow(new Date()), 15000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <div className="clocks" aria-label="Local time">
+      {items.map((c) => (
+        <span key={c.tz} className="clock">
+          <Flag iso={c.iso} />{c.label}{' '}
+          <b suppressHydrationWarning>{now ? new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: c.tz }).format(now) : '--:--'}</b>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Inner stock buttons (soft preference, same cookie as the header selector). */
+export function StockPrefBar({ label, options, initial }: { label: string; options: { code: string; iso?: string; label: string; count: number }[]; initial: string }) {
+  const [sel, setSel] = useState(initial);
+  const router = useRouter();
+  useEffect(() => { const c = readCookie(COOKIE.stock); if (c) setSel(c); }, []);
+  return (
+    <nav className="stockbar" aria-label={label}>
+      {options.map((o) => (
+        <button type="button" key={o.code} className={`stockbtn${o.code === sel ? ' is-active' : ''}`} aria-pressed={o.code === sel}
+          onClick={() => { writeCookie(COOKIE.stock, o.code); setSel(o.code); track('select_stock_country', { stock_country: o.code }); router.refresh(); }}>
+          <span className="stockbtn__name">{o.iso && <Flag iso={o.iso} />}{o.label}</span>
+          <span className="stockbtn__n">{o.count}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+export function DestClear({ label }: { label: string }) {
+  const router = useRouter();
+  return <button type="button" className="linkbtn" onClick={() => { writeCookie(COOKIE.dest, 'global'); router.refresh(); }}>{label}</button>;
 }

@@ -1,3 +1,4 @@
+import { targetBySlug } from '@/data/countries';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -69,14 +70,16 @@ export default async function Page(props: Props) {
   const r = await resolve(props);
   const lang: Lang = r.lang;
   const h = await headers();
-  const s = h.get('x-um-stock') || 'japan';
-  const stock = (stockByCode(s) ? s : 'japan') as StockCountryCode;
+  const s = h.get('x-um-stock') || 'all';
+  const stock = (s === 'all' || stockByCode(s) ? s : 'all') as 'all' | StockCountryCode;
+  const d = h.get('x-um-dest') || 'global';
+  const destT = targetBySlug(d);
   return (
-    <Shell lang={lang} r={r} stock={stock}>
-      {r.kind === 'home' && <HomeView lang={lang} stock={stock} />}
+    <Shell lang={lang} r={r} stock={stock} dest={destT ? d : 'global'}>
+      {r.kind === 'home' && <HomeView lang={lang} stock={stock} dest={destT} />}
       {r.kind === 'static' && (r.page === 'testimonials' ? <TestimonialsView lang={lang} r={r} /> : <StaticView lang={lang} r={r} />)}
       {r.kind === 'target' && <TargetView lang={lang} r={r} />}
-      {r.kind === 'listing' && <ListingView lang={lang} r={r} />}
+      {r.kind === 'listing' && <ListingView lang={lang} r={r} dest={destT} />}
       {r.kind === 'product' && <ProductView lang={lang} r={r} />}
     </Shell>
   );

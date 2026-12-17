@@ -3,7 +3,7 @@ import { ADMIN_COOKIE, verifyToken } from '@/lib/adminAuth';
 import { CANONICAL_HOST, COOKIE, NOINDEX, ROBOTS_HEADER } from '@/lib/config';
 import { resolvePath } from '@/lib/route';
 import { legacyRedirect } from '@/lib/legacy';
-import { targetByIso } from '@/data/countries';
+import { targetBySlug } from '@/data/countries';
 import { stockByCode } from '@/data/taxonomy';
 
 // Housekeeping + URL rules (report p.10, p.13–15, p.23):
@@ -68,16 +68,13 @@ export async function middleware(req: NextRequest) {
   const headers = new Headers(req.headers);
   const lang = r.kind === 'notfound' ? (path.split('/')[1] && /^(fr|es|pt|sw|de|nl|pl)$/.test(path.split('/')[1]) ? path.split('/')[1] : 'en') : r.lang;
   headers.set('x-um-lang', lang);
-  let stock = req.cookies.get(COOKIE.stock)?.value;
-  let setCookie = false;
-  if (!stock || !stockByCode(stock)) {
-    // Stock-country selector default from IP (Vercel geo header), first visit only.
-    const iso = req.headers.get('x-vercel-ip-country') || '';
-    const t = iso ? targetByIso(iso) : undefined;
-    stock = t?.defaultStock && stockByCode(t.defaultStock) ? t.defaultStock : 'japan';
-    setCookie = true;
-  }
+  // Soft preferences (changeable any time): stock country ('all' by default) and destination ('global' by default).
+  let stock = req.cookies.get(COOKIE.stock)?.value || 'all';
+  if (stock !== 'all' && !stockByCode(stock)) stock = 'all';
+  const setCookie = false;
   headers.set('x-um-stock', stock);
+  const dest = req.cookies.get(COOKIE.dest)?.value;
+  headers.set('x-um-dest', dest && targetBySlug(dest) ? dest : 'global');
 
   const res = NextResponse.next({ request: { headers } });
   if (r.kind === 'notfound') res.headers.set('x-um-status', '404');

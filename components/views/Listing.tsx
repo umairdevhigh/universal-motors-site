@@ -1,3 +1,4 @@
+import type { TargetCountry } from '@/data/countries';
 import { Flag } from '../Flag';
 import { stockByCode } from '@/data/taxonomy';
 import type { Lang } from '@/lib/config';
@@ -38,11 +39,13 @@ function valueOf(x: Vehicle, k: FilterKey | 'brand' | 'body'): string | number |
   }
 }
 
-export function ListingView({ lang, r }: { lang: Lang; r: L }) {
+export function ListingView({ lang, r, dest }: { lang: Lang; r: L; dest?: TargetCountry }) {
   const t = getMessages(lang);
   const { scope, target } = r;
-  const items = listVehicles(scope, target);
-  const totalNoTarget = target ? listVehicles(scope).length : 0;
+  // A destination chosen in the header only narrows what is shown; the URL and canonical page never change.
+  const eff = target || dest;
+  const items = listVehicles(scope, eff);
+  const totalNoTarget = eff ? listVehicles(scope).length : 0;
   const h1 = headingFor(lang, r);
   const link = (s: Scope) => listingPath(lang, s, target);
 
@@ -109,7 +112,7 @@ export function ListingView({ lang, r }: { lang: Lang; r: L }) {
               ? fmt(t.listing.introTarget, { target: countryName(lang, target.iso), ports: listFmt(lang, target.ports) })
               : fmt(t.listing.intro, { origin: stockOrigin(lang, scope.stock) })}
           </p>
-          {target && <p className="note">{fmt(t.listing.allowedNote, { count: items.length, total: totalNoTarget, target: countryName(lang, target.iso) })}</p>}
+          {eff && <p className="note">{fmt(t.listing.allowedNote, { count: items.length, total: totalNoTarget, target: countryName(lang, eff.iso) })}</p>}
         </header>
         {(() => {
           const sw = stockSwitch(lang, target, { condition: scope.condition, type: scope.type });

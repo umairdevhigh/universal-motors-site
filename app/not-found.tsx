@@ -12,7 +12,7 @@ export default async function NotFound() {
   const lang: Lang = isLang(raw) ? raw : 'en';
   const t = getMessages(lang);
   return (
-    <Shell lang={lang} r={{ kind: 'home', lang }} stock={h.get('x-um-stock') || 'japan'}>
+    <Shell lang={lang} r={{ kind: 'home', lang }} stock={h.get('x-um-stock') || 'all'}>
       <section className="wrap prose nf">
         <p className="nf__code">404</p>
         <h1>{t.notFound.title}</h1>

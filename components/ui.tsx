@@ -1,18 +1,24 @@
+import { PREF_TEXT } from '@/lib/prefsText';
 import { TESTI_I18N } from '@/data/testimonials';
 import { COMPANY, CURRENCIES, CURRENCY_CODES, LANGS, LANG_META, SHOW_PREVIEW_BANNER, type Lang } from '@/lib/config';
 import { countryName, fmt, getMessages, numberFmt } from '@/lib/i18n';
 import { brandName, stockLabel, vehicleName, type Crumb } from '@/lib/labels';
 import { homePath, listingPath, pathInLang, productPath, staticPath, targetPath, listVehicles, type Resolved } from '@/lib/route';
 import { abs, jsonLd } from '@/lib/seo';
-import { STOCK_COUNTRIES } from '@/data/taxonomy';
+import { STOCK_COUNTRIES, type StockCountryCode } from '@/data/taxonomy';
 import { TARGET_COUNTRIES } from '@/data/countries';
 import { VEHICLES, type Vehicle } from '@/data/vehicles';
 import { getExtra } from '@/lib/extra';
 import { CarArt } from './CarArt';
 import { SaveButton, SavedPanel, WhatsAppFloat, type SavedItem } from './Extras';
-import { CurrencySelect, MobileNavToggle, Price, Providers, SearchBox, StockSelector, TrackLink } from './client';
+import { DestSelector, WorldClocks, CurrencySelect, MobileNavToggle, Price, Providers, SearchBox, StockSelector, TrackLink } from './client';
 
 const rates = Object.fromEntries(Object.entries(CURRENCIES).map(([k, v]) => [k, { rate: v.rate, symbol: v.symbol, digits: v.digits }]));
+
+export function stockOptionsAll(lang: Lang) {
+  const all = { code: 'all', iso: undefined as string | undefined, label: PREF_TEXT[lang].allStock, href: homePath(lang), count: VEHICLES.filter((x) => x.status !== 'sold').length };
+  return [all, ...stockOptions(lang)];
+}
 
 export function stockOptions(lang: Lang) {
   return STOCK_COUNTRIES.map((s) => ({
@@ -24,13 +30,13 @@ export function stockOptions(lang: Lang) {
   })).filter((o) => o.count > 0);
 }
 
-export function Shell({ lang, r, stock, children }: { lang: Lang; r: Resolved; stock: string; children: React.ReactNode }) {
+export function Shell({ lang, r, stock, dest = 'global', children }: { lang: Lang; r: Resolved; stock: string; dest?: string; children: React.ReactNode }) {
   const t = getMessages(lang);
   return (
     <Providers rates={rates} lang={lang}>
       <a href="#main" className="skip">{t.common.skip}</a>
       {SHOW_PREVIEW_BANNER && <div className="preview">{t.footer.preview}</div>}
-      <Header lang={lang} r={r} stock={stock} />
+      <Header lang={lang} r={r} stock={stock} dest={dest} />
       <main id="main">{children}</main>
       <Footer lang={lang} />
       <WhatsAppFloat href={`https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent(getExtra(lang).float.msg)}`} label={getExtra(lang).float.wa} />
@@ -47,8 +53,10 @@ function Logo({ lang }: { lang: Lang }) {
   );
 }
 
-function Header({ lang, r, stock }: { lang: Lang; r: Resolved; stock: string }) {
+function Header({ lang, r, stock, dest }: { lang: Lang; r: Resolved; stock: string; dest: string }) {
   const t = getMessages(lang);
+  const pt = PREF_TEXT[lang];
+  const navStock = (stock === 'all' ? 'japan' : stock) as StockCountryCode;
   const e = getExtra(lang);
   return (
     <header className="hdr">
@@ -57,9 +65,10 @@ function Header({ lang, r, stock }: { lang: Lang; r: Resolved; stock: string }) 
           <TrackLink event="click_phone" href={`tel:${COMPANY.phones[0].tel}`} className="hdr__tel">{COMPANY.phones[0].display}</TrackLink>
           <TrackLink event="click_whatsapp" href={`https://wa.me/${COMPANY.whatsapp}`} className="hdr__wa" target="_blank" rel="noopener">WhatsApp</TrackLink>
           <span className="hdr__stock">{e.util.stock} <b>{COMPANY.totalStockLabel}</b></span>
-          <span className="hdr__stock">{e.util.prices}</span>
+          <WorldClocks items={[{ tz: 'Asia/Tokyo', iso: 'JP', label: pt.tokyo }, { tz: 'Asia/Dubai', iso: 'AE', label: pt.dubai }]} />
           <div className="hdr__sels">
-            <StockSelector label={t.selectors.stockCountry} help={t.selectors.stockHelp} options={stockOptions(lang)} initial={stock} />
+            <StockSelector label={t.selectors.stockCountry} help={t.selectors.stockHelp} options={stockOptionsAll(lang)} initial={stock} />
+            <DestSelector label={pt.importingTo} help={pt.destHelp} globalLabel={pt.global} initial={dest} options={TARGET_COUNTRIES.map((c) => ({ slug: c.slug, iso: c.iso, label: countryName(lang, c.iso) })).sort((a, b) => a.label.localeCompare(b.label, lang))} />
             <CurrencySelect label={t.selectors.currency} codes={CURRENCY_CODES} />
             <LanguageSwitcher lang={lang} r={r} />
           </div>
@@ -75,7 +84,7 @@ function Header({ lang, r, stock }: { lang: Lang; r: Resolved; stock: string }) 
       <nav className="nav" aria-label="Main">
         <div className="wrap nav__in">
           <a href={homePath(lang)}>{e.nav2.home}</a>
-          <a href={listingPath(lang, { stock: 'japan', condition: 'used', type: 'cars', filters: {} })} className="nav__hl">{e.nav2.inventory}</a>
+          <a href={listingPath(lang, { stock: navStock, condition: 'used', type: 'cars', filters: {} })} className="nav__hl">{e.nav2.inventory}</a>
           <a href={listingPath(lang, { stock: 'japan', condition: 'used', type: 'trucks', filters: {} })}>{t.nav.trucks}</a>
           <a href={listingPath(lang, { stock: 'china', condition: 'used', type: 'machinery', filters: {} })}>{t.nav.machinery}</a>
           <a href={`${homePath(lang)}#destinations`}>{t.nav.destinations}</a>

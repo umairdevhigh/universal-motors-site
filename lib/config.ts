@@ -91,7 +91,7 @@ export const CURRENCIES = {
 export type CurrencyCode = keyof typeof CURRENCIES;
 export const CURRENCY_CODES = Object.keys(CURRENCIES) as CurrencyCode[];
 
-export const COOKIE = { stock: 'um_stock', currency: 'um_cur' } as const;
+export const COOKIE = { stock: 'um_stk', dest: 'um_dest', currency: 'um_cur' } as const;
 
 export const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID || '';
 /** Site-wide noindex (pre-launch). ON unless NEXT_PUBLIC_NOINDEX=0. Applies meta robots,

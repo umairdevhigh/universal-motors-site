@@ -11,6 +11,9 @@ import { staticPath } from '@/lib/route';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { Flag } from '../Flag';
+import { PREF_TEXT } from '@/lib/prefsText';
+import { StockPrefBar, DestClear } from '../client';
+import { allowedFor } from '@/lib/route';
 import { RightRail } from '../RightRail';
 import { REGION_LABEL } from '@/lib/regions';
 import { Finder } from '../Extras';
@@ -18,7 +21,7 @@ import { VideoCard } from '../Testimonials';
 import { TESTI_I18N, VIDEO_TESTIMONIALS, WRITTEN_TESTIMONIALS } from '@/data/testimonials';
 import { HeroScene } from '../HeroScene';
 import { SideRail } from '../SideRail';
-import { stockOptions, VehicleGrid } from '../ui';
+import { stockOptions, stockOptionsAll, VehicleGrid } from '../ui';
 
 
 
@@ -26,11 +29,13 @@ const HOME_VIDEOS = ['XVTATUCWfzw', 'n_eKxt1M3yM', 'xJ7NVnTf-nI'].map((id) => VI
 // Optional: drop the client's hero photo at public/hero.jpg and it is used automatically.
 const heroPhoto = existsSync(join(process.cwd(), 'public', 'hero.jpg'));
 
-export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode }) {
+export function HomeView({ lang, stock, dest }: { lang: Lang; stock: 'all' | StockCountryCode; dest?: (typeof TARGET_COUNTRIES)[number] }) {
   const t = getMessages(lang);
   const h = t.home;
   const e = getExtra(lang);
-  const live = VEHICLES.filter((x) => x.status !== 'sold');
+  const pt = PREF_TEXT[lang];
+  // Soft site-wide preferences: stock country (header / inner buttons) and destination (import-eligible stock only).
+  const live = VEHICLES.filter((x) => x.status !== 'sold' && (stock === 'all' || x.stockCountry === stock) && (!dest || allowedFor(x, dest)));
   const newest = (f: (x: (typeof VEHICLES)[number]) => boolean, n = 8) => live.filter(f).sort((a, b) => b.addedAt.localeCompare(a.addedAt) || a.stockId.localeCompare(b.stockId)).slice(0, n);
   const jpCars = live.filter((x) => x.stockCountry === 'japan' && x.type === 'cars');
   const secJapan = newest((x) => x.stockCountry === 'japan' && x.type === 'cars', 8);
@@ -65,7 +70,12 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
   };
   const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqItems.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
   // No WebSite SearchAction: the data-connected search never creates URLs (Page Blueprint p.12).
-  const Section = ({ title, items, href, id }: { title: string; items: typeof secJapan; href: string; id?: string }) => (
+  const railStock = (stock === 'all' ? 'japan' : stock) as StockCountryCode;
+  const stockSecs = stock === 'all' ? [] : (['cars', 'trucks', 'machinery'] as const).map((ty) => ({
+    ty, items: newest((x) => x.type === ty, 8), title: `${e.sections.recent} · ${stockLabel(lang, stock)} · ${(t.types as Record<string, string>)[ty]}`,
+    href: listingPath(lang, { stock, condition: 'used', type: ty, filters: {} })
+  })).filter((s) => s.items.length);
+  const Section = ({ title, items, href, id }: { title: string; items: typeof secJapan; href: string; id?: string }) => !items.length ? null : (
     <section className="hsec" id={id}>
       <div className="block__head"><h2>{title}</h2><a href={href}>{e.sections.viewAll} →</a></div>
       <VehicleGrid lang={lang} items={items} />
@@ -74,7 +84,7 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
 
   return (
     <>
-      <section className={`hero hero--ref${heroPhoto ? ' hero--photo' : ''}`} style={heroPhoto ? { backgroundColor: '#1f2347', backgroundImage: 'linear-gradient(90deg, #1f2347 0%, rgba(31,35,71,.94) 32%, rgba(31,35,71,.35) 58%, rgba(31,35,71,0) 75%), url(/hero.jpg)', backgroundPosition: 'right bottom', backgroundSize: 'auto 100%', backgroundRepeat: 'no-repeat' } : undefined}>
+      <section className={`hero hero--ref${heroPhoto ? ' hero--photo' : ''}`} style={heroPhoto ? { backgroundColor: '#1f2347', backgroundImage: 'linear-gradient(90deg, #1f2347 0%, rgba(31,35,71,.9) 28%, rgba(31,35,71,0) 50%), url(/hero.jpg)', backgroundPosition: 'right bottom', backgroundSize: 'auto 80%', backgroundRepeat: 'no-repeat' } : undefined}>
         {!heroPhoto && <HeroScene />}
         <div className="wrap hero__in">
           <div className="hero__copy">
@@ -109,13 +119,21 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
       </section>
 
       <div className="wrap block withrail withrail--3">
-        <SideRail lang={lang} stock="japan" showStock />
+        <SideRail lang={lang} stock={railStock} target={dest} showStock />
         <div className="hmain">
+        <div className="prefbar">
+          <StockPrefBar label={t.selectors.stockCountry} initial={stock} options={stockOptionsAll(lang).map((o) => ({ code: o.code, iso: o.iso, label: o.label, count: o.count }))} />
+          {dest && <p className="note">{fmt(pt.showing, { country: countryName(lang, dest.iso) })} <DestClear label={pt.clear} /></p>}
+          {!live.length && <p className="note">{t.search.none}</p>}
+        </div>
+        {stock !== 'all' && stockSecs.map((s) => <Section key={s.ty} title={s.title} items={s.items} href={s.href} />)}
+        {stock === 'all' && <>
         <Section id="japan" title={e.sections.jp} items={secJapan} href={listingPath(lang, { stock: 'japan', condition: 'used', type: 'cars', filters: {} })} />
         <Section title={e.sections.trucks} items={secTrucks} href={listingPath(lang, { stock: 'japan', condition: 'used', type: 'trucks', filters: {} })} />
         <Section title={e.sections.ae} items={secUae} href={listingPath(lang, { stock: 'uae', condition: 'used', type: 'cars', filters: {} })} />
         <Section title={e.sections.sgth} items={secSgTh} href={listingPath(lang, { stock: 'thailand', condition: 'used', type: 'cars', filters: {} })} />
         <Section title={e.sections.mach} items={secMach} href={listingPath(lang, { stock: 'china', condition: 'used', type: 'machinery', filters: {} })} />
+        </>}
         </div>
         <RightRail lang={lang} />
       </div>

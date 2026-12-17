@@ -9,6 +9,7 @@ import type { StockCountryCode } from '@/data/taxonomy';
 import type { Vehicle } from '@/data/vehicles';
 import { stockOptions } from './ui';
 
+const WORDMARK = new Set(['lexus', 'daihatsu', 'isuzu', 'hino', 'komatsu', 'doosan', 'dodge', 'howo']);
 const top = (items: Vehicle[], get: (x: Vehicle) => string | undefined, n: number) => {
   const m = new Map<string, number>();
   for (const x of items) { const v = get(x); if (v) m.set(v, (m.get(v) || 0) + 1); }
@@ -36,7 +37,7 @@ export function SideRail({ lang, stock = 'japan', target, showStock = false }: {
       <section className="rail__box">
         <h2>{rail.makes}</h2>
         <ul className="mktiles">
-          {top(pool, (x) => x.brand, 12).map(([b, n]) => <li key={b}><a href={to({ ...base, brand: b })}><i aria-hidden="true">{brandName(b).charAt(0)}</i><b>{brandName(b)}</b><span>{numberFmt(lang, n)}</span></a></li>)}
+          {top(pool, (x) => x.brand, 12).map(([b, n]) => <li key={b}><a href={to({ ...base, brand: b })}><span className="mk__logo"><img src={`/brands/${b}.svg`} alt="" loading="lazy" decoding="async" /></span><b className={WORDMARK.has(b) ? 'sr-only' : undefined}>{brandName(b)}</b><span className="mk__n">{numberFmt(lang, n)}</span></a></li>)}
         </ul>
       </section>
       <section className="rail__box">
