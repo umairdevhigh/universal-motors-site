@@ -13,6 +13,16 @@ import { CarArt } from './CarArt';
 import { SaveButton, SavedPanel, WhatsAppFloat, type SavedItem } from './Extras';
 import { DestSelector, WorldClocks, CurrencySelect, MobileNavToggle, Price, Providers, SearchBox, StockSelector, TrackLink } from './client';
 
+const LISTING_PHOTOS: Record<string, string> = {
+  JPDC09857: 'https://umstorage2026.blob.core.windows.net/umimages/6235b35c-c5a3-41f1-8f43-96158ca7650d-3f2bb260-54b7-4eeb-8c5b-8913d458bec7-imgi_2_images.jpeg',
+  JPDC09856: 'https://umstorage2026.blob.core.windows.net/umimages/ea9358ea-c33b-40b2-bfcf-3e11f765af8f-77baadf8-3561-4d79-ae8a-9311dccb54e5-imgi_2_images.jpeg',
+  JPDC09855: 'https://umstorage2026.blob.core.windows.net/umimages/e960685f-d9b1-4784-a7f3-3f54de788f6a-7a3fec6e-8822-49f7-9c44-9a0a89cf572f-imgi_2_images.jpeg',
+  JPDC09854: 'https://umstorage2026.blob.core.windows.net/umimages/e8d73049-d626-490b-956e-02de51d48a20-f4efaaf1-4f90-4174-aaf9-bb4b1d9163b6-imgi_2_images.jpeg',
+  JPDC09853: 'https://umstorage2026.blob.core.windows.net/umimages/a1c9530f-ca8c-4084-b3db-6f129045fb0d-394949fb-c35f-4b39-8e65-378e0db665a-imgi_2_images.jpeg',
+  JPDC09852: 'https://umstorage2026.blob.core.windows.net/umimages/80d423d1-a6e4-4fac-93aa-f92712484949-7403ea0f-eb54-415d-b04b-cf078c61ccdc-imgi_15_images.jpeg',
+  JPDC09851: 'https://umstorage2026.blob.core.windows.net/umimages/d777325c-7447-4e6d-986e-1826ba53dcbb-f826334d-8a12-4128-a0b6-f2ae93ef4b91-imgi_2_images.jpeg'
+};
+
 const rates = Object.fromEntries(Object.entries(CURRENCIES).map(([k, v]) => [k, { rate: v.rate, symbol: v.symbol, digits: v.digits }]));
 
 export function stockOptionsAll(lang: Lang) {
@@ -217,7 +227,12 @@ export function VehicleCard({ lang, x }: { lang: Lang; x: Vehicle }) {
       <SaveButton item={item} t={e.card} className="vcard__save" />
       <a href={productPath(lang, x)} className="vcard__link">
         <div className="vcard__img">
-          <CarArt body={x.body} colour={x.colour} label={`${name} ${x.year} – ${(t.bodies as Record<string, string>)[x.body]}`} />
+          {LISTING_PHOTOS[x.stockId] ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="vcard__photo" src={LISTING_PHOTOS[x.stockId]} alt={`${name} ${x.year}`} loading="lazy" decoding="async" />
+          ) : (
+            <CarArt body={x.body} colour={x.colour} label={`${name} ${x.year} – ${(t.bodies as Record<string, string>)[x.body]}`} />
+          )}
           {x.status !== 'available' && <span className={`tag tag--${x.status}`}>{x.status === 'sold' ? t.common.sold : t.common.reserved}</span>}
           <span className="vcard__flag">{stockLabel(lang, x.stockCountry)}</span>
           {x.status === 'available' && <span className="tag tag--used">{t.conditions[x.condition]}</span>}
