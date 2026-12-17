@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { adminConfigured } from '@/lib/adminAuth';
 
-export const metadata: Metadata = { title: 'Sign in · SEO dashboard', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Sign in · Universal Motors Admin', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ e?: string; out?: string }> }) {
@@ -12,8 +12,10 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       <form className="adm__card" method="post" action="/api/admin/login">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.png" alt="Universal Motors" className="adm__logo" />
-        <h1>SEO dashboard</h1>
-        {!on && <p className="adm__err">Dashboard locked: set <code>ADMIN_PASSWORD</code> (and optionally <code>ADMIN_USER</code>) in the Vercel environment variables, then redeploy.</p>}
+        <p className="adm__eyebrow">OWNER ACCESS</p>
+        <h1>Universal Motors Admin</h1>
+        <p className="adm__note">Manage enquiries, inventory and website operations.</p>
+        {!on && <p className="adm__err">Dashboard locked: configure ADMIN_PASSWORD in the Vercel project environment, then redeploy.</p>}
         {q.e === '1' && <p className="adm__err" role="alert">Wrong username or password.</p>}
         {q.e === 'locked' && <p className="adm__err" role="alert">Too many attempts. Try again in 10 minutes.</p>}
         {q.out && <p className="adm__ok">You have been signed out.</p>}
