@@ -628,3 +628,33 @@ body{background:var(--bg);color:var(--ink)}h1,h2,h3{color:var(--navy);letter-spa
 .originbar{background:#fff;border-bottom:1px solid var(--line)}.originbar__in{min-height:58px}.originbar__title{color:var(--navy);font-weight:800}.originbar__list a{color:var(--ink)}.originbar__list a:hover{color:var(--orange-d)}
 .block{padding-block:clamp(2.25rem,4vw,3.5rem)}.tile,.why__item,.vcard,.quote,.ctaband,.faqs details{border:1px solid var(--line);border-radius:9px}.vcard{box-shadow:0 1px 4px rgba(38,36,72,.05)}.vcard:hover{box-shadow:0 5px 18px rgba(38,36,72,.12)}.vcard__link{color:var(--ink)}.why__item{border-top:3px solid var(--orange);box-shadow:0 1px 4px rgba(38,36,72,.04)}.eyebrow,.dest h3{color:#168a49}.ctaband{background:var(--navy);border:0;border-radius:10px;color:#fff}.ctaband h2,.ctaband p{color:#fff}
 @media(max-width:760px){.wrap{width:calc(100% - 32px)}.hero{min-height:0;padding-top:0;background-image:linear-gradient(120deg,#25254e,#24243f)}.hero__in{min-height:0}.hero__copy{width:100%;max-width:100%;padding:1.5rem 0 1.35rem}.hero h1{font-size:clamp(2.2rem,9vw,3.2rem);margin:.65rem 0 .7rem}.hero .lead{font-size:1rem}.hero:after{content:"";display:block;height:clamp(150px,38vw,220px);background:url("https://universal-motors-global.vercel.app/assets/marketplace/hero-1800.webp") 65% 68%/cover no-repeat}.hero-stats .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-stats .stats>div{padding:.8rem}}
+
+
+/* Site-wide compact corner system: cards and controls <= 8px; numeric counters <= 10px. */
+:root { --r: 8px; --r-sm: 6px; }
+.btn, button, input, select, textarea,
+.sel select, .dd__btn, .dd__menu, .dd__menu a, .dd__menu .is-disabled,
+.search input, .search__panel, .scard,
+.tile, .vcard, .facets, .empty, .note, .alert,
+.product__media, .product__info, .product__id code, .specs, .facts,
+.cgrid > div, .steps li, .trust__grid li, .panel, .faq details,
+.form input, .form select, .form textarea, .form__ok, .form__err,
+.office, .fld select, .fld input, .notice, .ctiles a,
+.finder, .finder__tabs button, .truststrip li, .steps6 li, .guides a,
+.faqs details, .ctaband, .saved__pop, .modal__box, .elig,
+.vpack li, .timeline li, .adm__card, .adm__card input, .adm__banner,
+.adm__stat, .adm__table, .stockbtn, .rail__box, .quote, .vt,
+.mktiles a, .dd__item {
+  border-radius: 8px;
+}
+.btn--primary, .btn--outline, .btn--light, .btn--ghost, .btn--wa,
+.finder__tabs button, .vt__filters button, .stockbtn, .saved__btn {
+  border-radius: 8px;
+}
+.badge, .chip, .pills a, .vcard__flag, .tag, .saved__n,
+.stockbtn__n, .originbar__list small, .ctiles small, .mktiles .mk__n,
+.adm__stat b {
+  border-radius: 10px;
+}
+.stats { border-radius: 8px; }
+.hero-stats .stats { border-radius: 0; }
