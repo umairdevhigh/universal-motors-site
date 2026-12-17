@@ -96,7 +96,7 @@ export function StockSelector({ label, help, options, initial }: { label: string
     <div className="dd" ref={ref}>
       <button type="button" className="dd__btn" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="sel__label">{label}</span>
-        <span className="flagname">{current.iso && <Flag iso={current.iso} />}{current.label}</span>
+        <span className="flagname">{current.iso && <Flag iso={current.iso} />}<span className="ellip" title={current.label}>{current.label}</span></span>
       </button>
       {open && (
         <div className="dd__menu" role="menu">
@@ -300,7 +300,7 @@ export function DestSelector({ label, help, globalLabel, options, initial }: { l
     <div className="dd" ref={ref}>
       <button type="button" className="dd__btn" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="sel__label">{label}</span>
-        <span className="flagname">{cur ? <><Flag iso={cur.iso} />{cur.label}</> : globalLabel}</span>
+        <span className="flagname">{cur ? <><Flag iso={cur.iso} /><span className="ellip" title={cur.label}>{cur.label}</span></> : <span className="ellip" title={globalLabel}>{globalLabel}</span>}</span>
       </button>
       {open && (
         <div className="dd__menu dd__menu--scroll" role="menu">

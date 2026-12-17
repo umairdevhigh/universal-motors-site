@@ -5,7 +5,7 @@ import { listingPath, listVehicles, targetPath } from '@/lib/route';
 import { jsonLd } from '@/lib/seo';
 import { TARGET_COUNTRIES, type Region } from '@/data/countries';
 import { BODY_TYPES, BRANDS, type StockCountryCode } from '@/data/taxonomy';
-import { VEHICLES } from '@/data/vehicles';
+import { VEHICLES, type Vehicle } from '@/data/vehicles';
 import { getExtra } from '@/lib/extra';
 import { staticPath } from '@/lib/route';
 import { existsSync } from 'node:fs';
@@ -54,6 +54,16 @@ export function HomeView({ lang, stock, dest }: { lang: Lang; stock: 'all' | Sto
   const finderDests = TARGET_COUNTRIES.map((c) => ({ slug: c.slug, name: cn(c), href: targetPath(cl(c), c) })).sort((a, b) => a.name.localeCompare(b.name, lang));
   const makesFor = (type: 'cars' | 'trucks' | 'machinery') =>
     [...new Set(live.filter((x) => x.type === type).map((x) => x.brand))].sort().map((b) => ({ label: brandName(b), href: listingPath(lang, { stock: live.find((x) => x.type === type && x.brand === b)!.stockCountry, condition: 'used', type, brand: b, filters: {} }) }));
+  const modelsFor = (type: 'cars' | 'trucks' | 'machinery') => {
+    const out: Record<string, { label: string; href: string }[]> = {};
+    for (const mk of makesFor(type)) {
+      const brand = live.find((x) => x.type === type && brandName(x.brand) === mk.label)!.brand;
+      const seen = new Map<string, Vehicle>();
+      for (const x of live) if (x.type === type && x.brand === brand && !seen.has(x.model)) seen.set(x.model, x);
+      out[mk.href] = [...seen.values()].sort((a, b) => a.modelName.localeCompare(b.modelName)).map((x) => ({ label: x.modelName, href: listingPath(lang, { stock: x.stockCountry, condition: 'used', type, brand, filters: { model: x.model } }) }));
+    }
+    return out;
+  };
   const finderLinks = { cars: listingPath(lang, { stock: 'japan', condition: 'used', type: 'cars', filters: {} }), trucks: listingPath(lang, { stock: 'japan', condition: 'used', type: 'trucks', filters: {} }), machinery: listingPath(lang, { stock: 'china', condition: 'used', type: 'machinery', filters: {} }) };
   const faqItems = [1, 2, 3, 4, 5, 6].map((n) => ({ q: (e.faq as any)[`q${n}`] as string, a: (e.faq as any)[`a${n}`] as string }));
 
@@ -84,7 +94,7 @@ export function HomeView({ lang, stock, dest }: { lang: Lang; stock: 'all' | Sto
 
   return (
     <>
-      <section className={`hero hero--ref${heroPhoto ? ' hero--photo' : ''}`} style={heroPhoto ? { backgroundColor: '#1f2347', backgroundImage: 'linear-gradient(90deg, #1f2347 0%, rgba(31,35,71,.9) 28%, rgba(31,35,71,0) 50%), url(/hero.jpg)', backgroundPosition: 'right bottom', backgroundSize: 'auto 80%', backgroundRepeat: 'no-repeat' } : undefined}>
+      <section className={`hero hero--ref${heroPhoto ? ' hero--photo' : ''}`} style={heroPhoto ? { backgroundColor: '#25254e', backgroundImage: 'linear-gradient(90deg, #25254e 0%, rgba(37,37,78,.9) 28%, rgba(37,37,78,0) 50%), url(/hero.jpg)', backgroundPosition: 'right bottom', backgroundSize: 'auto 80%', backgroundRepeat: 'no-repeat' } : undefined}>
         {!heroPhoto && <HeroScene />}
         <div className="wrap hero__in">
           <div className="hero__copy">
@@ -114,7 +124,7 @@ export function HomeView({ lang, stock, dest }: { lang: Lang; stock: 'all' | Sto
       </section>
 
       <section className="wrap block" id="find">
-        <Finder t={e.finder} dests={finderDests} links={finderLinks} makes={{ cars: makesFor('cars'), trucks: makesFor('trucks'), machinery: makesFor('machinery') }} />
+        <Finder t={e.finder} dests={finderDests} links={finderLinks} makes={{ cars: makesFor('cars'), trucks: makesFor('trucks'), machinery: makesFor('machinery') }} models={{ ...modelsFor('cars'), ...modelsFor('trucks'), ...modelsFor('machinery') }} />
         <ul className="truststrip">{[e.trust.t1, e.trust.t2, e.trust.t3, e.trust.t4].map((x) => <li key={x}>{x}</li>)}</ul>
       </section>
 

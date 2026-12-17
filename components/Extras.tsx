@@ -198,26 +198,31 @@ export function StickyBar({ wa, label, cost, stockId }: { wa: string; label: str
 
 // ------------------------------------------------------------ homepage finder (navigates to crawlable pages only)
 export interface FinderOption { type: 'cars' | 'trucks' | 'machinery'; stock: string; href: string }
-export function Finder({ t, dests, links, makes }: { t: Extra['finder']; dests: { slug: string; name: string; href: string }[]; links: { cars: string; trucks: string; machinery: string }; makes: Record<string, { label: string; href: string }[]> }) {
+export function Finder({ t, dests, links, makes, models }: { t: Extra['finder']; dests: { slug: string; name: string; href: string }[]; links: { cars: string; trucks: string; machinery: string }; makes: Record<string, { label: string; href: string }[]>; models: Record<string, { label: string; href: string }[]> }) {
   const [type, setType] = useState<'cars' | 'trucks' | 'machinery'>('cars');
   const [dest, setDest] = useState('');
   const [make, setMake] = useState('');
-  const target = make ? makes[type]?.find((m) => m.href === make)?.href : dest ? dests.find((d) => d.slug === dest)?.href : links[type];
+  const [model, setModel] = useState('');
+  const modelList = (make && models[make]) || [];
+  const target = model && !dest ? model : make ? makes[type]?.find((m) => m.href === make)?.href : dest ? dests.find((d) => d.slug === dest)?.href : links[type];
   return (
     <form className="finder" aria-labelledby="finderh" onSubmit={(e) => { e.preventDefault(); track('select_destination_country', { destination_country: dest || 'none', source: 'finder' }); if (target) window.location.href = target; }}>
       <h2 id="finderh">{t.title}</h2>
       <div className="finder__tabs" role="tablist" aria-label={t.iWant}>
-        {(['cars', 'trucks', 'machinery'] as const).map((k) => <button key={k} type="button" role="tab" aria-selected={type === k} className={type === k ? 'is-on' : ''} onClick={() => { setType(k); setMake(''); }}>{t[k]}</button>)}
+        {(['cars', 'trucks', 'machinery'] as const).map((k) => <button key={k} type="button" role="tab" aria-selected={type === k} className={type === k ? 'is-on' : ''} onClick={() => { setType(k); setMake(''); setModel(''); }}>{t[k]}</button>)}
       </div>
       <div className="finder__row">
         <label className="fld"><span>{t.importingTo}</span>
           <select value={dest} onChange={(e) => setDest(e.target.value)}><option value="">{t.allDest}</option>{dests.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}</select>
         </label>
         <label className="fld"><span>{t.make}</span>
-          <select value={make} onChange={(e) => setMake(e.target.value)}><option value="">{t.any}</option>{(makes[type] || []).map((m) => <option key={m.href} value={m.href}>{m.label}</option>)}</select>
+          <select value={make} onChange={(e) => { setMake(e.target.value); setModel(''); }}><option value="">{t.any}</option>{(makes[type] || []).map((m) => <option key={m.href} value={m.href}>{m.label}</option>)}</select>
+        </label>
+        <label className="fld"><span>{t.model}</span>
+          <select value={model} onChange={(e) => setModel(e.target.value)} disabled={!modelList.length}><option value="">{t.any}</option>{modelList.map((m) => <option key={m.href} value={m.href}>{m.label}</option>)}</select>
         </label>
         <button className="btn btn--primary" type="submit">{t.show}</button>
-        <button className="linkbtn" type="button" onClick={() => { setDest(''); setMake(''); }}>{t.reset}</button>
+        <button className="linkbtn" type="button" onClick={() => { setDest(''); setMake(''); setModel(''); }}>{t.reset}</button>
       </div>
       <p className="muted small">{t.note}</p>
     </form>

@@ -30,9 +30,9 @@ export function CarArt({ body, colour, label }: { body: string; colour?: string;
           <stop offset="1" stopColor={fill} stopOpacity={dark ? 0.82 : 0.9} />
         </linearGradient>
       </defs>
-      <ellipse cx="145" cy="140" rx="128" ry="7" fill="#0b2545" opacity=".12" />
-      <path d={BODY[body] || BODY.sedan} fill={`url(#g-${body}-${colour})`} stroke="#0b2545" strokeOpacity=".35" strokeWidth="2" />
-      {!isMachine && body !== 'truck' && <path d={windows(body)} fill="#0b2545" opacity=".55" />}
+      <ellipse cx="145" cy="140" rx="128" ry="7" fill="#25254e" opacity=".12" />
+      <path d={BODY[body] || BODY.sedan} fill={`url(#g-${body}-${colour})`} stroke="#25254e" strokeOpacity=".35" strokeWidth="2" />
+      {!isMachine && body !== 'truck' && <path d={windows(body)} fill="#25254e" opacity=".55" />}
       {isMachine ? (
         <rect x="34" y="124" width="170" height="16" rx="8" fill="#2a3440" />
       ) : (

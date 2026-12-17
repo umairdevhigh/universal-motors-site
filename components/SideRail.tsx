@@ -21,9 +21,14 @@ const top = (items: Vehicle[], get: (x: Vehicle) => string | undefined, n: numbe
 export function SideRail({ lang, stock = 'japan', target, showStock = false }: { lang: Lang; stock?: StockCountryCode; target?: TargetCountry; showStock?: boolean }) {
   const t = getMessages(lang);
   const rail = getExtra(lang).rail;
-  const base: Scope = { stock, condition: 'used', type: 'cars', filters: {} };
-  const pool = listVehicles(base, target);
-  if (!pool.length) return null;
+  // Use the first vehicle type that has stock here (e.g. machinery-only China stock), so the rail is never empty.
+  let base: Scope = { stock, condition: 'used', type: 'cars', filters: {} };
+  let pool = listVehicles(base, target);
+  for (const ty of ['trucks', 'machinery'] as const) {
+    if (pool.length) break;
+    base = { stock, condition: 'used', type: ty, filters: {} };
+    pool = listVehicles(base, target);
+  }
   const to = (s: Scope) => listingPath(lang, s, target);
   const groups: { title: string; rows: { label: string; n: number; href: string }[] }[] = [
     { title: t.filters.body, rows: top(pool, (x) => x.body, 6).map(([v, n]) => ({ label: (t.bodies as Record<string, string>)[v] || v, n, href: to({ ...base, body: v as Scope['body'] }) })) },
@@ -34,13 +39,13 @@ export function SideRail({ lang, stock = 'japan', target, showStock = false }: {
   ].filter((g) => g.rows.length);
   return (
     <aside className="rail" aria-label={`${rail.makes} / ${rail.filters}`}>
-      <section className="rail__box">
+      {pool.length > 0 && <section className="rail__box">
         <h2>{rail.makes}</h2>
         <ul className="mktiles">
           {top(pool, (x) => x.brand, 12).map(([b, n]) => <li key={b}><a href={to({ ...base, brand: b })}><span className="mk__logo"><img src={`/brands/${b}.svg`} alt="" loading="lazy" decoding="async" /></span><b className={WORDMARK.has(b) ? 'sr-only' : undefined}>{brandName(b)}</b><span className="mk__n">{numberFmt(lang, n)}</span></a></li>)}
         </ul>
-      </section>
-      <section className="rail__box">
+      </section>}
+      {groups.length > 0 && <section className="rail__box">
         <h2>{rail.filters}</h2>
         {groups.map((g) => (
           <div key={g.title} className="rail__group">
@@ -48,7 +53,7 @@ export function SideRail({ lang, stock = 'japan', target, showStock = false }: {
             <ul className="linklist">{g.rows.map((r) => <li key={r.href}><a href={r.href}>{r.label}<span>{numberFmt(lang, r.n)}</span></a></li>)}</ul>
           </div>
         ))}
-      </section>
+      </section>}
       {showStock && (
         <section className="rail__box">
           <h2>{t.home.byLocation}</h2>

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   icons: { icon: [{ url: '/icon.png', type: 'image/png', sizes: '256x256' }], apple: '/icon.png' },
   formatDetection: { telephone: false }
 };
-export const viewport: Viewport = { themeColor: '#0b2545', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#25254e', width: 'device-width', initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const h = await headers();
