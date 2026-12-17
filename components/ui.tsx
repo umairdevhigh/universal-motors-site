@@ -1,6 +1,6 @@
 import { PREF_TEXT } from '@/lib/prefsText';
 import { TESTI_I18N } from '@/data/testimonials';
-import { COMPANY, CURRENCIES, CURRENCY_CODES, LANGS, LANG_META, SHOW_PREVIEW_BANNER, type Lang } from '@/lib/config';
+import { COMPANY, CURRENCIES, CURRENCY_CODES, LANGS, LANG_META, type Lang } from '@/lib/config';
 import { countryName, fmt, getMessages, numberFmt } from '@/lib/i18n';
 import { brandName, stockLabel, vehicleName, type Crumb } from '@/lib/labels';
 import { homePath, listingPath, pathInLang, productPath, staticPath, targetPath, listVehicles, type Resolved } from '@/lib/route';
@@ -35,7 +35,6 @@ export function Shell({ lang, r, stock, dest = 'global', children }: { lang: Lan
   return (
     <Providers rates={rates} lang={lang}>
       <a href="#main" className="skip">{t.common.skip}</a>
-      {SHOW_PREVIEW_BANNER && <div className="preview">{t.footer.preview}</div>}
       <Header lang={lang} r={r} stock={stock} dest={dest} />
       <main id="main">{children}</main>
       <Footer lang={lang} />
@@ -109,7 +108,7 @@ function LanguageSwitcher({ lang, r }: { lang: Lang; r: Resolved }) {
         {LANGS.map((l) => {
           const p = pathInLang(r, l);
           return p ? (
-            <a key={l} href={p} hrefLang={l} lang={l} className={l === lang ? 'is-active' : ''}>{LANG_META[l].native}<span className="dd__code">{l.toUpperCase()}</span></a>
+            <a key={l} href={p} hrefLang={l} lang={l} className={l === lang ? 'is-active' : ''}><span className="lang__option"><Flag iso={({ en: 'GB', fr: 'FR', es: 'ES', pt: 'PT', sw: 'KE', de: 'DE', nl: 'NL', pl: 'PL' } as Record<Lang, string>)[l]} size="sm" /><span>{LANG_META[l].native}</span></span><span className="dd__code">{l.toUpperCase()}</span></a>
           ) : (
             <span key={l} className="is-disabled" title={t.selectors.notPublished} lang={l}>{LANG_META[l].native}<span className="dd__code">{l.toUpperCase()}</span></span>
           );
