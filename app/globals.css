@@ -338,7 +338,12 @@ code { font: 600 .85em/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .finder__tabs { display: flex; gap: .4rem; margin-bottom: .9rem; flex-wrap: wrap; }
 .finder__tabs button { min-height: 44px; padding: .5rem 1.1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font: 700 .9rem var(--font); cursor: pointer; color: var(--ink); }
 .finder__tabs button.is-on { background: var(--navy); color: #fff; border-color: var(--navy); }
-.finder__row { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: .8rem; align-items: end; }
+.finder__row { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(140px, .7fr) auto; gap: .8rem; align-items: end; }
+.finder__row > .fld { min-width: 0; width: 100%; }
+.finder__row > .fld select { width: 100%; min-width: 0; }
+.finder__row > .btn { min-width: max-content; white-space: nowrap; align-self: end; }
+.finder__row > .linkbtn { grid-column: 1 / -1; justify-self: center; margin-top: -.15rem; }
+.finder__row .fld > span { display: block; margin-bottom: .25rem; }
 .truststrip { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .6rem; padding: 0; margin: 1rem 0 0; }
 .truststrip li { background: var(--ok); border-radius: var(--r-sm); padding: .6rem .9rem; font-weight: 600; font-size: .9rem; color: #14532d; }
 .truststrip li::before { content: '✓ '; font-weight: 800; }
