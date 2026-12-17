@@ -18,10 +18,22 @@ const country = { Japan: "japan", "United Arab Emirates": "uae", Thailand: "thai
 const bodyMap = { Sedan: "sedan", Hatchback: "hatchback", SUV: "suv", "Station Wagon": "station-wagon", "Mini Van": "mini-van", Van: "van", "Pick Up": "pick-up", Coupe: "coupe" };
 const fuelMap = { Petrol: "petrol", Diesel: "diesel", "Hybrid (Petrol)": "hybrid-petrol", "Hybrid (Diesel)": "hybrid-diesel", Electric: "electric", "Plug-in Hybrid": "plug-in-hybrid" };
 const colourMap = { White: "white", Black: "black", Silver: "silver", Gray: "gray", Grey: "gray", Blue: "blue", "Navy Blue": "blue", Red: "red", Green: "green", Yellow: "yellow", Pearl: "pearl", Beige: "beige", Brown: "brown" };
-const tasks = hrefs.map(async (path) => {
-  const response = await fetch(new URL(path, origin), { headers, signal: AbortSignal.timeout(30000) });
-  if (!response.ok) throw new Error(path + " returned " + response.status);
-  const page = await response.text();
+async function fetchVehicle(path) {
+  let page = "";
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await fetch(new URL(path, origin), { headers, signal: AbortSignal.timeout(30000) });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      page = await response.text();
+      break;
+    } catch (error) {
+      lastError = error;
+      await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
+    }
+  }
+  if (!page) throw new Error(path + ": " + String(lastError));
+
   const marker = '\\"car\\":{';
   const start = page.indexOf(marker);
   const end = page.indexOf('},\\"countries\\"', start);
@@ -62,10 +74,18 @@ const tasks = hrefs.map(async (path) => {
   for (const key of Object.keys(item)) if (item[key] === undefined || item[key] === null || item[key] === "") delete item[key];
   if (!item.stockId || !item.imageUrl) throw new Error("Incomplete vehicle record: " + path);
   return item;
-});
-const results = await Promise.allSettled(tasks);
-const records = results.filter((r) => r.status === "fulfilled").map((r) => r.value);
-const failures = results.length - records.length;
+}
+const records = [];
+const failed = [];
+for (let i = 0; i < hrefs.length; i += 6) {
+  const batch = await Promise.allSettled(hrefs.slice(i, i + 6).map(fetchVehicle));
+  for (let j = 0; j < batch.length; j++) {
+    const result = batch[j];
+    if (result.status === "fulfilled") records.push(result.value);
+    else failed.push({ path: hrefs[i + j], reason: String(result.reason) });
+  }
+}
+const failures = failed.length;
 const unique = [...new Map(records.map((r) => [r.stockId, r])).values()];
 if (unique.length < 10) {
   console.warn("Inventory sync skipped: only " + unique.length + " valid records; keeping last generated snapshot.");
@@ -74,3 +94,4 @@ if (unique.length < 10) {
 const content = "import type { Vehicle } from './vehicles';\n\n// Generated from public Universal Motors product detail pages during the Vercel build.\nexport const CURRENT_INVENTORY: Vehicle[] = " + JSON.stringify(unique, null, 2) + ";\n";
 await writeFile(new URL("../data/current-inventory.generated.ts", import.meta.url), content);
 console.log("Universal Motors inventory sync: " + unique.length + " unique products imported; " + failures + " detail pages skipped.");
+for (const error of failed) console.warn("Skipped " + error.path + ": " + error.reason);
