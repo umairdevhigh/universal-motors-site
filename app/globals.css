@@ -843,3 +843,26 @@ body{background:var(--bg);color:var(--ink)}h1,h2,h3{color:var(--navy);letter-spa
 @media(max-width:760px) { .admx { padding:16px 12px 40px; } .admx-header { align-items:flex-start; flex-direction:column; } .admx-actions { width:100%; } .admx-actions .admx-btn { flex:1; } .admx-section-heading { align-items:flex-start; flex-direction:column; } .admx-grid-2,.admx-make-grid,.admx-filter-grid { grid-template-columns:1fr; } .admx-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .admx-stat { padding:12px; } .admx-stat b { font-size:23px; } .admx-tabs { margin:0 -12px; padding-left:12px; padding-right:12px; } }
 @media(max-width:420px) { .admx-stats { grid-template-columns:1fr 1fr; } .admx-brand img { width:52px; height:52px; } .admx-actions { flex-wrap:wrap; } .admx-actions .admx-btn { flex:1 1 42%; } }
 .adm__eyebrow { margin:0; text-align:center; }
+
+
+/* SEO dashboard — facet URL manager */
+.adm__facet-manager { margin:24px 0; padding:22px; border:1px solid #dfe5ec; border-radius:14px; background:#fff; box-shadow:0 4px 16px rgba(37,37,78,.04); }
+.adm__facet-head { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:16px; }
+.adm__facet-head h2 { margin:0 0 5px; font-size:21px; }
+.adm__facet-head p { margin:0; color:#667085; font-size:13px; }
+.adm__facet-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:16px 0; }
+.adm__facet-stats>div { display:grid; gap:4px; padding:13px; border:1px solid #e3e8ef; border-radius:10px; background:#fbfcfe; }
+.adm__facet-stats b { color:#25254e; font-size:23px; line-height:1.2; }
+.adm__facet-stats span { color:#697586; font-size:11px; }
+.adm__facet-add,.adm__facet-tools { display:flex; gap:9px; margin:12px 0; }
+.adm__facet-add input,.adm__facet-tools input,.adm__facet-tools select,.adm__facet-select { min-width:0; min-height:40px; padding:8px 11px; border:1px solid #dfe5ec; border-radius:8px; background:#fff; color:#17202b; font:500 12px var(--font); }
+.adm__facet-add input,.adm__facet-tools input { flex:1; }
+.adm__facet-tools select { min-width:170px; }
+.adm__facet-table-wrap { overflow-x:auto; border:1px solid #dfe5ec; border-radius:10px; }
+.adm__facet-table-wrap .adm__table { min-width:850px; margin:0; }
+.adm__facet-pill { display:inline-flex; padding:5px 8px; border-radius:99px; font-size:10px; font-weight:800; white-space:nowrap; }
+.adm__facet-pill.index { background:#e5f7eb; color:#16713c; }
+.adm__facet-pill.noindex { background:#fff1df; color:#94520b; }
+.adm__facet-select { min-height:32px; padding:5px 8px; font-size:11px; }
+.adm__facet-error { padding:10px 12px; border-radius:8px; background:#fdecec; color:#9b2828; font-size:12px; }
+@media(max-width:700px) { .adm__facet-manager { padding:15px; } .adm__facet-head { align-items:flex-start; flex-direction:column; } .adm__facet-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .adm__facet-add,.adm__facet-tools { flex-direction:column; } .adm__facet-tools select { width:100%; } }
