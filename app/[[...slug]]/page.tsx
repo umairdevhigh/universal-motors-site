@@ -8,6 +8,7 @@ import { stockOrigin, subjectOf, vehicleName } from '@/lib/labels';
 import { metaDescription, metaTitle } from '@/lib/content';
 import { listingIndexable, listVehicles, pathInLang, resolvePath, type Resolved } from '@/lib/route';
 import { buildMetadata } from '@/lib/seo';
+import { getFacetDirective } from '@/lib/facetPolicyStore';
 import { stockByCode, type StockCountryCode } from '@/data/taxonomy';
 import { Shell } from '@/components/ui';
 import { HomeView } from '@/components/views/Home';
@@ -45,7 +46,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     case 'listing': {
       const count = listVehicles(r.scope, r.target).length;
       const h1 = headingFor(lang, r);
-      return buildMetadata({ r, lang, path, title: fmt(m.listingTitle, { h1 }), description: fmt(m.listingDescription, { count: numberFmt(lang, count), subject: subjectOf(lang, r.scope), origin: stockOrigin(lang, r.scope.stock) }), index: listingIndexable(r, count) });
+      const override = await getFacetDirective(path);
+      const index = override === 'index' ? true : override === 'noindex' ? false : listingIndexable(r, count);
+      return buildMetadata({ r, lang, path, title: fmt(m.listingTitle, { h1 }), description: fmt(m.listingDescription, { count: numberFmt(lang, count), subject: subjectOf(lang, r.scope), origin: stockOrigin(lang, r.scope.stock) }), index });
     }
     case 'product': {
       const x = r.vehicle;
