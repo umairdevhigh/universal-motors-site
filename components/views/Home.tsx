@@ -83,7 +83,7 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
 
   return (
     <>
-      <section className={`hero hero--ref${heroPhoto ? ' hero--photo' : ''}`} style={heroPhoto ? { backgroundImage: 'linear-gradient(90deg, rgba(8,20,40,.92) 0%, rgba(8,20,40,.7) 45%, rgba(8,20,40,.25) 100%), url(/hero.jpg)' } : undefined}>
+      <section className={`hero hero--ref${heroPhoto ? ' hero--photo' : ''}`} style={heroPhoto ? { backgroundColor: '#1f2347', backgroundImage: 'linear-gradient(90deg, #1f2347 0%, rgba(31,35,71,.94) 32%, rgba(31,35,71,.35) 58%, rgba(31,35,71,0) 75%), url(/hero.jpg)', backgroundPosition: 'right center', backgroundSize: 'cover', backgroundRepeat: 'no-repeat' } : undefined}>
         {!heroPhoto && <HeroScene />}
         <div className="wrap hero__in">
           <div className="hero__copy">
