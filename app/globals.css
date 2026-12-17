@@ -658,3 +658,27 @@ body{background:var(--bg);color:var(--ink)}h1,h2,h3{color:var(--navy);letter-spa
 }
 .stats { border-radius: 8px; }
 .hero-stats .stats { border-radius: 0; }
+
+
+/* Header finishing touches: compact contact CTA and flag-led language choices. */
+.hdr__contact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  height: 42px;
+  padding: 0 16px;
+  font-size: .86rem;
+  line-height: 1;
+  border-radius: 8px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.lang .dd__menu { min-width: 220px; }
+.lang__option { display: inline-flex; align-items: center; gap: .65rem; min-width: 0; }
+.lang__option .flag { width: 24px; height: 18px; object-fit: cover; border-radius: 3px; flex: 0 0 auto; }
+.lang .dd__menu a { align-items: center; min-height: 40px; }
+.lang .dd__menu a .dd__code { margin-left: auto; padding-left: .75rem; }
+@media (max-width: 760px) {
+  .hdr__contact { min-height: 40px; height: 40px; padding-inline: 13px; }
+}
