@@ -98,6 +98,22 @@ function Header({ lang, r, stock, dest }: { lang: Lang; r: Resolved; stock: stri
   );
 }
 
+// Compact country flag tile used by the language menu.
+function Flag({ iso, size = 'sm' }: { iso: string; size?: 'sm' | 'md' }) {
+  const dimension = size === 'sm' ? { width: 20, height: 14 } : { width: 28, height: 20 };
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`https://flagcdn.com/${iso.toLowerCase()}.svg`}
+      alt={`${iso} flag`}
+      width={dimension.width}
+      height={dimension.height}
+      loading="lazy"
+      style={{ ...dimension, display: 'inline-block', objectFit: 'cover', borderRadius: 2, flexShrink: 0, verticalAlign: 'middle' }}
+    />
+  );
+}
+
 // Language switcher: links to the SAME page in the other language (report p.18). Pure HTML, no JS.
 function LanguageSwitcher({ lang, r }: { lang: Lang; r: Resolved }) {
   const t = getMessages(lang);
