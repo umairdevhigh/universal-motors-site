@@ -3,15 +3,15 @@ import { ADMIN_COOKIE, verifyToken } from '@/lib/adminAuth';
 import { CANONICAL_HOST, COOKIE, NOINDEX, ROBOTS_HEADER } from '@/lib/config';
 import { resolvePath } from '@/lib/route';
 import { legacyRedirect } from '@/lib/legacy';
-import { targetBySlug } from '@/data/countries';
+import { TARGET_COUNTRIES, targetBySlug } from '@/data/countries';
 import { stockByCode } from '@/data/taxonomy';
 
 // Housekeeping + URL rules (report p.10, p.13–15, p.23):
 //  • non-www → www (301)                • uppercase → lowercase (301)
 //  • one trailing-slash style (301)     • old URLs → one-hop 301, old search → 410
 //  • product/model/filter canonical redirects decided by the shared resolver
-//  • IP sets ONLY the default stock-country selection (cookie). It never redirects and never
-//    touches language, currency or landing pages.
+//  • IP selects the default destination country (when supported) and stock-country selection.
+//    Manual destination cookie always wins; unsupported/unknown IP countries resolve to Global.
 
 const PASS = /^\/(_next|api|favicon\.ico|icon\.svg|icon\.png|logo\.png|flags\/|robots\.txt|sitemap\.xml|sitemaps\/|og\.png|manifest\.webmanifest)/;
 
@@ -73,8 +73,22 @@ export async function middleware(req: NextRequest) {
   if (stock !== 'all' && !stockByCode(stock)) stock = 'all';
   const setCookie = false;
   headers.set('x-um-stock', stock);
-  const dest = req.cookies.get(COOKIE.dest)?.value;
-  headers.set('x-um-dest', dest && targetBySlug(dest) ? dest : 'global');
+  const savedDest = req.cookies.get(COOKIE.dest)?.value;
+  // An existing cookie represents an explicit user choice, including the literal "global".
+  // Only infer a destination from IP when no preference has ever been saved.
+  let dest = 'global';
+  if (savedDest !== undefined) {
+    dest = savedDest === 'global' || targetBySlug(savedDest) ? savedDest : 'global';
+  } else {
+    // Vercel supplies an ISO-3166-1 alpha-2 country code after IP geolocation.
+    // VPNs, private/local requests, and unrecognized countries safely fall back to Global.
+    const ipCountry = (req.headers.get('x-vercel-ip-country') || '').trim().toUpperCase();
+    const detected = ipCountry.length === 2
+      ? TARGET_COUNTRIES.find((country) => country.iso.toUpperCase() === ipCountry)
+      : undefined;
+    dest = detected?.slug || 'global';
+  }
+  headers.set('x-um-dest', dest);
 
   const res = NextResponse.next({ request: { headers } });
   if (r.kind === 'notfound') res.headers.set('x-um-status', '404');
