@@ -695,3 +695,27 @@ body{background:var(--bg);color:var(--ink)}h1,h2,h3{color:var(--navy);letter-spa
   color: #ffffff !important;
   border-bottom-color: #fab619;
 }
+
+
+/* Navigation: keep every menu link white; highlight only the current page in gold. */
+.nav a,
+.nav .nav__hl,
+.nav .nav__hl:visited {
+  color: #ffffff !important;
+  font-weight: 600;
+}
+.nav a:hover,
+.nav a:focus-visible {
+  color: #fab619 !important;
+  border-bottom-color: #fab619;
+}
+.nav a[aria-current="page"],
+.nav a.active,
+.nav a.is-active,
+.nav .nav__hl[aria-current="page"],
+.nav .nav__hl.active,
+.nav .nav__hl.is-active {
+  color: #fab619 !important;
+  font-weight: 800;
+  border-bottom-color: #fab619;
+}
