@@ -31,11 +31,11 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(to, 301);
   }
 
-  // Admin area (SEO dashboard): session cookie required except on the login page. Always noindex.
+  // Admin area: require a valid session for all private pages and APIs. Always noindex.
   if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
     const isLogin = /^\/admin\/login\/?$/.test(url.pathname);
     const authed = !!(await verifyToken(req.cookies.get(ADMIN_COOKIE)?.value));
-    const to = !authed && !isLogin ? '/admin/login/' : authed && (isLogin || /^\/admin\/?$/.test(url.pathname)) ? '/admin/seo/' : null;
+    const to = !authed && !isLogin ? '/admin/login/' : authed && isLogin ? '/admin/' : null;
     const res = to ? NextResponse.redirect(new URL(to, req.url), 303) : NextResponse.next();
     res.headers.set('x-robots-tag', 'noindex, nofollow, noarchive');
     res.headers.set('cache-control', 'no-store');
