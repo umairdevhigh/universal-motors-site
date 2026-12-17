@@ -62,7 +62,7 @@ export default async function AdminPage() {
   };
   const inventory = {
     summary: { total: VEHICLES.length, ...statusCounts, demo: VEHICLES.filter((v) => v.demo).length },
-    stockOrigins: STOCK_COUNTRIES.map((c) => ({ label: pretty(c.code), count: VEHICLES.filter((v) => v.stockCountry === c.code).length })).filter((x) => x.count > 0).sort((a, b) => b.count - a.count),
+    stockOrigins: STOCK_COUNTRIES.map((c) => ({ value: c.code, label: pretty(c.code), count: VEHICLES.filter((v) => v.stockCountry === c.code).length })).filter((x) => x.count > 0).sort((a, b) => b.count - a.count),
     makes: [...makes.values()].map((m) => ({
       slug: m.slug, name: m.name, count: m.count,
       models: [...m.models.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
