@@ -135,7 +135,7 @@ const NEW_DEMO: Vehicle[] = [
 
 const FALLBACK_VEHICLES: Vehicle[] = [...LIVE, ...REPORT, ...DEMO, ...NEW_DEMO];
 // Prefer the freshly scraped public inventory; retain the curated catalogue if the source is unavailable at build time.
-export const VEHICLES: Vehicle[] = CURRENT_INVENTORY.length ? CURRENT_INVENTORY : FALLBACK_VEHICLES;
+export const VEHICLES: Vehicle[] = [...new Map([...FALLBACK_VEHICLES, ...CURRENT_INVENTORY].map((x) => [x.stockId, x])).values()];
 
 export const byStockId = new Map(VEHICLES.map((x) => [x.stockId.toLowerCase(), x]));
 export const byLegacyId = new Map(VEHICLES.filter((x) => x.legacyId).map((x) => [x.legacyId!, x]));
