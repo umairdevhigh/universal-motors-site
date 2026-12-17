@@ -8,8 +8,6 @@ import { BODY_TYPES, BRANDS, type StockCountryCode } from '@/data/taxonomy';
 import { VEHICLES, type Vehicle } from '@/data/vehicles';
 import { getExtra } from '@/lib/extra';
 import { staticPath } from '@/lib/route';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import { Flag } from '../Flag';
 import { PREF_TEXT } from '@/lib/prefsText';
 import { StockPrefBar, DestClear } from '../client';
@@ -19,15 +17,12 @@ import { REGION_LABEL } from '@/lib/regions';
 import { Finder } from '../Extras';
 import { VideoCard } from '../Testimonials';
 import { TESTI_I18N, VIDEO_TESTIMONIALS, WRITTEN_TESTIMONIALS } from '@/data/testimonials';
-import { HeroScene } from '../HeroScene';
 import { SideRail } from '../SideRail';
 import { stockOptions, stockOptionsAll, VehicleGrid } from '../ui';
 
 
 
 const HOME_VIDEOS = ['XVTATUCWfzw', 'n_eKxt1M3yM', 'xJ7NVnTf-nI'].map((id) => VIDEO_TESTIMONIALS.find((v) => v.id === id)!);
-// Optional: drop the client's hero photo at public/hero.jpg and it is used automatically.
-const heroPhoto = existsSync(join(process.cwd(), 'public', 'hero.jpg'));
 
 export function HomeView({ lang, stock, dest }: { lang: Lang; stock: 'all' | StockCountryCode; dest?: (typeof TARGET_COUNTRIES)[number] }) {
   const t = getMessages(lang);
@@ -94,8 +89,7 @@ export function HomeView({ lang, stock, dest }: { lang: Lang; stock: 'all' | Sto
 
   return (
     <>
-      <section className={`hero hero--ref${heroPhoto ? ' hero--photo' : ''}`} style={heroPhoto ? { backgroundColor: '#25254e', backgroundImage: 'linear-gradient(90deg, #25254e 0%, rgba(37,37,78,.9) 28%, rgba(37,37,78,0) 50%), url(/hero.jpg)', backgroundPosition: 'right bottom', backgroundSize: 'auto 80%', backgroundRepeat: 'no-repeat' } : undefined}>
-        {!heroPhoto && <HeroScene />}
+      <section className="hero hero--ref hero--photo">
         <div className="wrap hero__in">
           <div className="hero__copy">
             <p className="eyebrow eyebrow--dash">{h.eyebrow}</p>
@@ -107,6 +101,8 @@ export function HomeView({ lang, stock, dest }: { lang: Lang; stock: 'all' | Sto
             </div>
           </div>
         </div>
+      </section>
+      <section className="hero-stats" aria-label="Marketplace statistics">
         <div className="wrap stats">
           <div><b>{COMPANY.totalStockLabel}</b><span>{h.stat1}</span></div>
           <div><b>{COMPANY.shipping.roroPerMonth}</b><span>{h.stat2}</span></div>
