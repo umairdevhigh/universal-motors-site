@@ -342,7 +342,7 @@ code { font: 600 .85em/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .finder__row > .fld { min-width: 0; width: 100%; }
 .finder__row > .fld select { width: 100%; min-width: 0; }
 .finder__row > .btn { min-width: max-content; white-space: nowrap; align-self: end; }
-.finder__row > .linkbtn { grid-column: 1 / -1; justify-self: center; margin-top: -.15rem; }
+.finder__row > .linkbtn { grid-column: 4; justify-self: start; margin-top: .1rem; margin-left: 0; }
 .finder__row .fld > span { display: block; margin-bottom: .25rem; }
 .truststrip { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .6rem; padding: 0; margin: 1rem 0 0; }
 .truststrip li { background: var(--ok); border-radius: var(--r-sm); padding: .6rem .9rem; font-weight: 600; font-size: .9rem; color: #14532d; }
