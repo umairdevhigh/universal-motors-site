@@ -105,7 +105,7 @@ for (const match of html.matchAll(/stockCode/g)) {
     const raw = html.slice(start, end);
     const car = JSON.parse(JSON.parse('"' + raw + '"'));
     const stockId = String(car.stockCode || '').trim();
-    if (!/^(JP|AE|TH|SG|CN|KR|UK|US)D[CTM]\\d{5}$/.test(stockId) || knownStockIds.has(stockId)) continue;
+    if (!/^(JP|AE|TH|SG|CN|KR|UK|US)D[CTM][0-9]{5}$/.test(stockId) || knownStockIds.has(stockId)) continue;
     const typeCode = stockId[3];
     const type = typeCode === 'T' ? 'trucks' : typeCode === 'M' ? 'machinery' : 'cars';
     const location = car.locationName || 'Japan';
