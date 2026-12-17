@@ -13,7 +13,7 @@ import { stockByCode } from '@/data/taxonomy';
 //  • IP sets ONLY the default stock-country selection (cookie). It never redirects and never
 //    touches language, currency or landing pages.
 
-const PASS = /^\/(_next|api|favicon\.ico|icon\.svg|icon\.png|logo\.png|robots\.txt|sitemap\.xml|sitemaps\/|og\.png|manifest\.webmanifest)/;
+const PASS = /^\/(_next|api|favicon\.ico|icon\.svg|icon\.png|logo\.png|flags\/|robots\.txt|sitemap\.xml|sitemaps\/|og\.png|manifest\.webmanifest)/;
 
 function redirect301(req: NextRequest, to: string) {
   // Build from the raw request URL: NextURL can re-format trailing slashes.

@@ -1,3 +1,5 @@
+import { Flag } from '../Flag';
+import { stockByCode } from '@/data/taxonomy';
 import { COMPANY, type Lang } from '@/lib/config';
 import { countryName, fmt, getMessages, inCountry, listFmt, numberFmt, toCountry } from '@/lib/i18n';
 import { breadcrumbs, brandName, modelName, stockLabel } from '@/lib/labels';
@@ -67,6 +69,7 @@ export function TargetView({ lang, r }: { lang: Lang; r: T }) {
         <div className="wrap chero__in">
           <div>
             <p className="eyebrow">{name} · {listFmt(lang, c.ports)}</p>
+            <div className="chero__flag"><Flag iso={c.iso} size="lg" /></div>
             <h1>{fmt(ct.h1, vars)}</h1>
             <p className="lead">{fmt(ct.lead, { ...vars, eligible: numberFmt(lang, eligible.length) })}</p>
             <div className="cta-row">
@@ -98,7 +101,7 @@ export function TargetView({ lang, r }: { lang: Lang; r: T }) {
               <nav className="stockbar" aria-label={ct.inventoryTitle.replace(/\{[^}]+\}/g, name).trim()}>
                 {stockSwitch(lang, c, {}, true).map((s) => (
                   <a key={s.code} href={s.href} className={`stockbtn${s.code === primaryStock ? ' is-primary' : ''}`}>
-                    <span className="stockbtn__name">{stockLabel(lang, s.code as never)}</span>
+                    <span className="stockbtn__name"><Flag iso={stockByCode(s.code)!.iso} />{stockLabel(lang, s.code as never)}</span>
                     <span className="stockbtn__n">{numberFmt(lang, s.count)}</span>
                   </a>
                 ))}

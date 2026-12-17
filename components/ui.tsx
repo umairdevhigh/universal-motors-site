@@ -17,6 +17,7 @@ const rates = Object.fromEntries(Object.entries(CURRENCIES).map(([k, v]) => [k, 
 export function stockOptions(lang: Lang) {
   return STOCK_COUNTRIES.map((s) => ({
     code: s.code,
+    iso: s.iso,
     label: stockLabel(lang, s.code),
     href: listingPath(lang, { stock: s.code, filters: {} }),
     count: VEHICLES.filter((x) => x.stockCountry === s.code && x.status !== 'sold').length

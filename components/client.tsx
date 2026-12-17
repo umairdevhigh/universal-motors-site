@@ -4,6 +4,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Flag } from './Flag';
 
 // ---------------------------------------------------------------- analytics (report p.24)
 declare global {
@@ -77,7 +78,7 @@ export function CurrencySelect({ label, codes }: { label: string; codes: string[
 
 // ---------------------------------------------------------------- stock-country selector
 // Crawlable: options are real <a href> links to stock-country pages; clicking also stores the choice.
-export function StockSelector({ label, help, options, initial }: { label: string; help: string; options: { code: string; label: string; href: string; count: number }[]; initial: string }) {
+export function StockSelector({ label, help, options, initial }: { label: string; help: string; options: { code: string; iso?: string; label: string; href: string; count: number }[]; initial: string }) {
   const [sel, setSel] = useState(initial);
   const [open, setOpen] = useState(false);
   const router = useRouter();
@@ -94,7 +95,7 @@ export function StockSelector({ label, help, options, initial }: { label: string
     <div className="dd" ref={ref}>
       <button type="button" className="dd__btn" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="sel__label">{label}</span>
-        <span>{current.label}</span>
+        <span className="flagname">{current.iso && <Flag iso={current.iso} />}{current.label}</span>
       </button>
       {open && (
         <div className="dd__menu" role="menu">
@@ -110,7 +111,7 @@ export function StockSelector({ label, help, options, initial }: { label: string
                 setOpen(false);
                 router.refresh();
               }}>
-              <span>{o.label}</span><span className="dd__count">{o.count}</span>
+              <span className="flagname">{o.iso && <Flag iso={o.iso} />}{o.label}</span><span className="dd__count">{o.count}</span>
             </a>
           ))}
         </div>

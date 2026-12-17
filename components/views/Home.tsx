@@ -10,6 +10,7 @@ import { getExtra } from '@/lib/extra';
 import { staticPath } from '@/lib/route';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { Flag } from '../Flag';
 import { Finder } from '../Extras';
 import { VideoCard } from '../Testimonials';
 import { TESTI_I18N, VIDEO_TESTIMONIALS, WRITTEN_TESTIMONIALS } from '@/data/testimonials';
@@ -107,7 +108,7 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
         <div className="wrap originbar__in">
           <p className="originbar__title">{e.hero.tilesTitle}</p>
           <ul className="originbar__list">
-            {stockTiles.map((o) => <li key={o.code}><a href={o.href}>{o.label}<small>{o.count}</small></a></li>)}
+            {stockTiles.map((o) => <li key={o.code}><a href={o.href}><Flag iso={o.iso} />{o.label}<small>{o.count}</small></a></li>)}
           </ul>
         </div>
       </section>
@@ -138,7 +139,7 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
                 <h3>{REGION_LABEL[rg][lang]}</h3>
                 <ul>
                   {TARGET_COUNTRIES.filter((c) => c.region === rg).sort((a, b) => cn(a).localeCompare(cn(b), lang)).map((c) => (
-                    <li key={c.slug}><a href={targetPath(cl(c), c)} hrefLang={cl(c)}>{cn(c)}</a></li>
+                    <li key={c.slug}><a href={targetPath(cl(c), c)} hrefLang={cl(c)}><Flag iso={c.iso} />{cn(c)}</a></li>
                   ))}
                 </ul>
               </div>
@@ -177,7 +178,7 @@ export function HomeView({ lang, stock }: { lang: Lang; stock: StockCountryCode 
         <div className="block__head"><h2>{e.guides.title}</h2><a href={staticPath(lang, 'contact-us')}>{e.guides.team} →</a></div>
         <p className="muted">{e.guides.lead}</p>
         <ul className="guides">
-          {guideCountries.map((c) => <li key={c.slug}><a href={targetPath(cl(c), c)} hrefLang={cl(c)}>{cn(c)}</a></li>)}
+          {guideCountries.map((c) => <li key={c.slug}><a href={targetPath(cl(c), c)} hrefLang={cl(c)}><Flag iso={c.iso} />{cn(c)}</a></li>)}
         </ul>
       </section>
 

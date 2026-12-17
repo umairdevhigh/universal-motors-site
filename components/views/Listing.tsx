@@ -1,3 +1,5 @@
+import { Flag } from '../Flag';
+import { stockByCode } from '@/data/taxonomy';
 import type { Lang } from '@/lib/config';
 import { countryName, fmt, getMessages, listFmt, numberFmt } from '@/lib/i18n';
 import { brandName, breadcrumbs, filterValueLabel, stockOrigin, subjectOf } from '@/lib/labels';
@@ -115,7 +117,7 @@ export function ListingView({ lang, r }: { lang: Lang; r: L }) {
             <nav className="stockbar" aria-label={t.selectors.stockCountry}>
               {sw.map((o) => (
                 <a key={o.code} href={o.href} className={`stockbtn${o.code === scope.stock ? ' is-active' : ''}`} aria-current={o.code === scope.stock ? 'page' : undefined}>
-                  <span className="stockbtn__name">{stockLabel(lang, o.code as never)}</span>
+                  <span className="stockbtn__name"><Flag iso={stockByCode(o.code)!.iso} />{stockLabel(lang, o.code as never)}</span>
                   <span className="stockbtn__n">{numberFmt(lang, o.count)}</span>
                 </a>
               ))}

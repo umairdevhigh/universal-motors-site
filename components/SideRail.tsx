@@ -1,3 +1,4 @@
+import { Flag } from './Flag';
 import type { Lang } from '@/lib/config';
 import { getMessages, numberFmt } from '@/lib/i18n';
 import { getExtra } from '@/lib/extra';
@@ -50,7 +51,7 @@ export function SideRail({ lang, stock = 'japan', target, showStock = false }: {
       {showStock && (
         <section className="rail__box">
           <h2>{t.home.byLocation}</h2>
-          <ul className="linklist">{stockOptions(lang).map((o) => <li key={o.code}><a href={o.href}>{o.label}<span>{o.count}</span></a></li>)}</ul>
+          <ul className="linklist">{stockOptions(lang).map((o) => <li key={o.code}><a href={o.href}><Flag iso={o.iso} />{o.label}<span>{o.count}</span></a></li>)}</ul>
         </section>
       )}
     </aside>

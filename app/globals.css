@@ -536,3 +536,12 @@ code { font: 600 .85em/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .vt figcaption { display: flex; flex-direction: column; padding: .6rem .9rem .8rem; }
 .vt figcaption span { color: var(--ink-2); font-size: .85rem; }
 .originbar__list a { text-decoration: none; }
+
+/* ---- SVG flag tiles ---- */
+.flag { display: inline-block; vertical-align: middle; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgba(0,0,0,.14); background: #e8edf3; flex: none; }
+.flag--lg { border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.25); }
+.flagname, .originbar__list a, .stockbtn__name, .linklist a, .regions li a { display: inline-flex; align-items: center; gap: .5rem; }
+.linklist a { display: flex; }
+.chero__flag { margin-bottom: .7rem; }
+.linklist a { justify-content: flex-start; }
+.linklist a > span:last-child { margin-left: auto; padding-left: .5rem; }
