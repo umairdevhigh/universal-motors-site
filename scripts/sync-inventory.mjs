@@ -99,7 +99,7 @@ for (const match of html.matchAll(/stockCode/g)) {
   if (start < 0) continue;
   const next = html.indexOf(embeddedNext, index);
   const arrayEnd = html.indexOf('}]', index);
-  const end = next >= 0 && (arrayEnd < 0 || next < arrayEnd) ? next + 1 : arrayEnd;
+  const end = next >= 0 && (arrayEnd < 0 || next < arrayEnd) ? next + 1 : arrayEnd >= 0 ? arrayEnd + 1 : -1;
   if (end <= start) continue;
   try {
     const raw = html.slice(start, end);
