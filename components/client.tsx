@@ -79,7 +79,14 @@ export function CurrencySelect({ label, codes }: { label: string; codes: string[
 
 // Minimal globe tile for global selections in the header.
 function GlobeTile() {
-  return <svg className="flag flag--globe" viewBox="0 0 24 18" width="24" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="9" r="7.2" fill="none" stroke="currentColor" strokeWidth="1.5"/><path d="M4.8 9h14.4M12 1.8c2 2 3 4.4 3 7.2s-1 5.2-3 7.2c-2-2-3-4.4-3-7.2s1-5.2 3-7.2Z" fill="none" stroke="currentColor" strokeWidth="1.2"/></svg>;
+  return (
+    <svg className="flag flag--globe" viewBox="0 0 24 18" width="24" height="18" aria-hidden="true" focusable="false">
+      <rect x=".5" y=".5" width="23" height="17" rx="2.5" fill="#dceeff" stroke="#8bb9df"/>
+      <circle cx="12" cy="9" r="6.7" fill="#168bd2" stroke="#075b99" strokeWidth=".7"/>
+      <path d="M8.1 3.4 10 4.1l.5 1.5-1.2 1.1.4 1.4-1.5 1.1-.4 2.2-1.3-.8-.8-2.2.6-2.6ZM13.1 2.5l2.1.8 1.6 1.9-.7 1.3-1.8-.2-.8 1.4-1.5-.5-.5-2.2ZM13.4 9.2l2.4-.8 1.5 1.1-.7 2-1.5.5-.7 2-1.7 1.1-.9-1.6.8-1.8Z" fill="#78c96b"/>
+      <path d="M5.7 9h12.6M12 2.3c1.7 1.8 2.5 4 2.5 6.7s-.8 4.9-2.5 6.7c-1.7-1.8-2.5-4-2.5-6.7s.8-4.9 2.5-6.7Z" fill="none" stroke="#d9f1ff" strokeWidth=".65" opacity=".9"/>
+    </svg>
+  );
 }
 
 // ---------------------------------------------------------------- stock-country selector
