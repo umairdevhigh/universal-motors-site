@@ -119,7 +119,7 @@ function LanguageSwitcher({ lang, r }: { lang: Lang; r: Resolved }) {
   const t = getMessages(lang);
   return (
     <details className="dd lang">
-      <summary className="dd__btn"><span className="sel__label">{t.selectors.language}</span><span>{LANG_META[lang].native}</span></summary>
+      <summary className="dd__btn"><span className="sel__label">{t.selectors.language}</span><span className="flagname"><Flag iso={({ en: 'GB', fr: 'FR', es: 'ES', pt: 'PT', sw: 'KE', de: 'DE', nl: 'NL', pl: 'PL' } as Record<Lang, string>)[lang]} size="sm" /><span>{LANG_META[lang].native}</span></span></summary>
       <div className="dd__menu">
         {LANGS.map((l) => {
           const p = pathInLang(r, l);
