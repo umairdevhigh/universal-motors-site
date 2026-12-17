@@ -546,6 +546,7 @@ code { font: 600 .85em/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .flag { display: inline-block; vertical-align: middle; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgba(0,0,0,.14); background: #e8edf3; flex: none; }
 .flag--lg { border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.25); }
 .flagname, .originbar__list a, .stockbtn__name, .linklist a, .dest li a { display: inline-flex; align-items: center; }
+.lang > .dd__btn .flagname { gap: .6rem; }
 .flag { margin-right: .6rem; }
 .flag--lg { margin-right: 0; }
 .linklist a { display: flex; }
