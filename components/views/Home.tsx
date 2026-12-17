@@ -104,7 +104,7 @@ export function HomeView({ lang, stock, dest }: { lang: Lang; stock: 'all' | Sto
       </section>
       <section className="hero-stats" aria-label="Marketplace statistics">
         <div className="wrap stats">
-          <div><b>{COMPANY.totalStockLabel}</b><span>{h.stat1}</span></div>
+          <div><b>{numberFmt(lang, stockOptionsAll(lang)[0].count)}</b><span>{h.stat1}</span></div>
           <div><b>{COMPANY.shipping.roroPerMonth}</b><span>{h.stat2}</span></div>
           <div><b>{COMPANY.shipping.containerPerMonth}</b><span>{h.stat3}</span></div>
           <div><b>{TARGET_COUNTRIES.length}</b><span>{h.stat4}</span></div>
