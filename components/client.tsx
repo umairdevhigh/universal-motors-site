@@ -77,6 +77,11 @@ export function CurrencySelect({ label, codes }: { label: string; codes: string[
   );
 }
 
+// Minimal globe tile for global selections in the header.
+function GlobeTile() {
+  return <svg className="flag flag--globe" viewBox="0 0 24 18" width="24" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="9" r="7.2" fill="none" stroke="currentColor" strokeWidth="1.5"/><path d="M4.8 9h14.4M12 1.8c2 2 3 4.4 3 7.2s-1 5.2-3 7.2c-2-2-3-4.4-3-7.2s1-5.2 3-7.2Z" fill="none" stroke="currentColor" strokeWidth="1.2"/></svg>;
+}
+
 // ---------------------------------------------------------------- stock-country selector
 // Crawlable: options are real <a href> links to stock-country pages; clicking also stores the choice.
 export function StockSelector({ label, help, options, initial }: { label: string; help: string; options: { code: string; iso?: string; label: string; href: string; count: number }[]; initial: string }) {
@@ -96,7 +101,7 @@ export function StockSelector({ label, help, options, initial }: { label: string
     <div className="dd" ref={ref}>
       <button type="button" className="dd__btn" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="sel__label">{label}</span>
-        <span className="flagname">{current.iso && <Flag iso={current.iso} />}<span className="ellip" title={current.label}>{current.label}</span></span>
+        <span className="flagname">{current.iso ? <Flag iso={current.iso} /> : <GlobeTile />}<span className="ellip" title={current.label}>{current.label}</span></span>
       </button>
       {open && (
         <div className="dd__menu" role="menu">
@@ -112,7 +117,7 @@ export function StockSelector({ label, help, options, initial }: { label: string
                 setOpen(false);
                 router.refresh();
               }}>
-              <span className="flagname">{o.iso && <Flag iso={o.iso} />}{o.label}</span><span className="dd__count">{o.count}</span>
+              <span className="flagname">{o.iso ? <Flag iso={o.iso} /> : <GlobeTile />}{o.label}</span><span className="dd__count">{o.count}</span>
             </a>
           ))}
         </div>
@@ -300,7 +305,7 @@ export function DestSelector({ label, help, globalLabel, options, initial }: { l
     <div className="dd" ref={ref}>
       <button type="button" className="dd__btn" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="sel__label">{label}</span>
-        <span className="flagname">{cur ? <><Flag iso={cur.iso} /><span className="ellip" title={cur.label}>{cur.label}</span></> : <span className="ellip" title={globalLabel}>{globalLabel}</span>}</span>
+        <span className="flagname">{cur ? <><Flag iso={cur.iso} /><span className="ellip" title={cur.label}>{cur.label}</span></> : <><GlobeTile /><span className="ellip" title={globalLabel}>{globalLabel}</span></>}</span>
       </button>
       {open && (
         <div className="dd__menu dd__menu--scroll" role="menu">
