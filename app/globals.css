@@ -682,3 +682,16 @@ body{background:var(--bg);color:var(--ink)}h1,h2,h3{color:var(--navy);letter-spa
 @media (max-width: 760px) {
   .hdr__contact { min-height: 40px; height: 40px; padding-inline: 13px; }
 }
+
+
+/* Keep the Inventory navigation item readable against the navy header. */
+.nav .nav__hl,
+.nav .nav__hl:visited {
+  color: #fab619 !important;
+  font-weight: 800;
+}
+.nav .nav__hl:hover,
+.nav .nav__hl:focus-visible {
+  color: #ffffff !important;
+  border-bottom-color: #fab619;
+}
