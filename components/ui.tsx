@@ -130,7 +130,7 @@ function Header({ lang, r, stock, dest }: { lang: Lang; r: Resolved; stock: stri
         <div className="wrap hdr__topin">
           <TrackLink event="click_phone" href={`tel:${COMPANY.phones[0].tel}`} className="hdr__tel">{COMPANY.phones[0].display}</TrackLink>
           <TrackLink event="click_whatsapp" href={`https://wa.me/${COMPANY.whatsapp}`} className="hdr__wa" target="_blank" rel="noopener">WhatsApp</TrackLink>
-          <span className="hdr__stock">{e.util.stock} <b>{COMPANY.totalStockLabel}</b></span>
+          <span className="hdr__stock">{e.util.stock} <b>{numberFmt(lang, stockOptionsAll(lang)[0].count)}</b></span>
           <WorldClocks items={[{ tz: 'Asia/Tokyo', iso: 'JP', label: pt.tokyo }, { tz: 'Asia/Dubai', iso: 'AE', label: pt.dubai }]} />
           <div className="hdr__sels">
             <StockSelector label={t.selectors.stockCountry} help={t.selectors.stockHelp} options={stockOptionsAll(lang)} initial={stock} />
