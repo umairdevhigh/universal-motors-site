@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "qa": "node scripts/qa.mjs"
+    "qa": "node scripts/qa.mjs",
+    "prebuild": "node scripts/sync-inventory.mjs",
+    "sync:inventory": "node scripts/sync-inventory.mjs"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "5.2.6",
