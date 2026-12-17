@@ -1,4 +1,5 @@
 import { Flag } from './Flag';
+import { MakeLogo } from './MakeLogo';
 import type { Lang } from '@/lib/config';
 import { getMessages, numberFmt } from '@/lib/i18n';
 import { getExtra } from '@/lib/extra';
@@ -41,7 +42,7 @@ export function SideRail({ lang, stock = 'japan', target, showStock = false }: {
       {pool.length > 0 && <section className="rail__box">
         <h2>{rail.makes}</h2>
         <ul className="mktiles">
-          {top(pool, (x) => x.brand, 12).map(([b, n]) => <li key={b}><a href={to({ ...base, brand: b })}><span className="mk__logo" data-fallback={brandName(b).slice(0, 2).toUpperCase()}><img src={`/brands/${b}.svg`} alt={`${brandName(b)} logo`} loading="lazy" decoding="async" onError={(event) => { event.currentTarget.style.display = 'none'; }} /></span><b>{brandName(b)}</b><span className="mk__n">{numberFmt(lang, n)}</span></a></li>)}
+          {top(pool, (x) => x.brand, 12).map(([b, n]) => <li key={b}><a href={to({ ...base, brand: b })}><MakeLogo src={`/brands/${b}.svg`} alt={`${brandName(b)} logo`} fallback={brandName(b).slice(0, 2).toUpperCase()} /><b>{brandName(b)}</b><span className="mk__n">{numberFmt(lang, n)}</span></a></li>)}
         </ul>
       </section>}
       {groups.length > 0 && <section className="rail__box">
