@@ -284,9 +284,9 @@ export function VehicleCard({ lang, x }: { lang: Lang; x: Vehicle }) {
       <SaveButton item={item} t={e.card} className="vcard__save" />
       <a href={productPath(lang, x)} className="vcard__link">
         <div className="vcard__img">
-          {LISTING_PHOTOS[x.stockId] ? (
+          {(LISTING_PHOTOS[x.stockId] || x.imageUrl) ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="vcard__photo" src={LISTING_PHOTOS[x.stockId]} alt={`${name} ${x.year}`} loading="lazy" decoding="async" />
+            <img className="vcard__photo" src={LISTING_PHOTOS[x.stockId] || x.imageUrl!} alt={`${name} ${x.year}`} loading="lazy" decoding="async" />
           ) : (
             <CarArt body={x.body} colour={x.colour} label={`${name} ${x.year} – ${(t.bodies as Record<string, string>)[x.body]}`} />
           )}
