@@ -9,7 +9,7 @@ export interface Vehicle {
   imageUrl?: string; // verified image URL from the live inventory record
   type: VType;
   stockCountry: StockCountryCode;
-  stockOwner: StockOwner;
+  stockOwner?: StockOwner;
   condition: Condition;
   brand: string;
   model: string; // model slug
