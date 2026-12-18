@@ -12,7 +12,7 @@ import {
   STATIC_PAGES, STATIC_SUBPAGES, STEERING, TRANSMISSION, TYPES, YEAR_MAX, YEAR_MIN, stockBySlug, stockByCode,
   type BodyType, type Condition, type FilterKey, type StockCountryCode, type VType, type StaticPage
 } from '@/data/taxonomy';
-import { ALL_MODELS, VEHICLES, byStockId, productSlug, type Vehicle } from '@/data/vehicles';
+import { ALL_MODELS, VEHICLES, byStockId, productSlug, type Vehicle, type StockOwner } from '@/data/vehicles';
 import { TARGET_COUNTRIES, countryLangs, targetBySlug, type TargetCountry } from '@/data/countries';
 
 export type Range = [number, number];
@@ -28,7 +28,8 @@ export interface Filters {
   mileage?: Range;
 }
 export interface Scope {
-  stock: StockCountryCode;
+  stock: StockCountryCode | 'all';
+  owner?: StockOwner;
   condition?: Condition;
   type?: VType;
   brand?: string;
@@ -70,7 +71,8 @@ export function targetPath(lang: Lang, target: TargetCountry | string) {
 const rangeSeg = (k: string, r: Range) => `${k}-${r[0]}-${r[1]}`;
 
 export function scopeSegments(scope: Scope): string[] {
-  const s: string[] = [stockByCode(scope.stock)!.slug];
+  const s: string[] = [scope.stock === 'all' ? 'all-stock' : stockByCode(scope.stock)!.slug];
+  if (scope.owner) s.push(scope.owner);
   if (!scope.condition) return s;
   s.push(scope.condition);
   if (!scope.type) return s;
@@ -170,15 +172,17 @@ export function resolvePath(pathname: string): Resolved {
     return resolveLadder(lang, rest, target, pathname);
   }
 
-  if (stockBySlug(first)) return resolveLadder(lang, segs, undefined, pathname);
+  if (first === 'all-stock' || stockBySlug(first)) return resolveLadder(lang, segs, undefined, pathname);
   return { kind: 'notfound' };
 }
 
 function resolveLadder(lang: Lang, segs: string[], target: TargetCountry | undefined, pathname: string): Resolved {
-  const stock = stockBySlug(segs[0]);
-  if (!stock) return { kind: 'notfound' };
-  const scope: Scope = { stock: stock.code, filters: {} };
+  const allStock = segs[0] === 'all-stock';
+  const stock = allStock ? undefined : stockBySlug(segs[0]);
+  if (!allStock && !stock) return { kind: 'notfound' };
+  const scope: Scope = { stock: allStock ? 'all' : stock!.code, filters: {} };
   let i = 1;
+  if (segs[i] === 'uml' || segs[i] === 'dealers') { scope.owner = segs[i] as StockOwner; i++; }
   if (segs[i] !== undefined) {
     if (!(CONDITIONS as readonly string[]).includes(segs[i])) return { kind: 'notfound' };
     scope.condition = segs[i] as Condition;
@@ -275,7 +279,8 @@ export function allowedFor(x: Vehicle, t: TargetCountry): boolean {
 }
 
 export function inScope(x: Vehicle, s: Scope): boolean {
-  if (x.stockCountry !== s.stock) return false;
+  if (s.stock !== 'all' && x.stockCountry !== s.stock) return false;
+  if (s.owner && x.stockOwner !== s.owner) return false;
   if (s.condition && x.condition !== s.condition) return false;
   if (s.type && x.type !== s.type) return false;
   if (s.brand && x.brand !== s.brand) return false;
