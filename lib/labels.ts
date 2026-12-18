@@ -6,7 +6,7 @@ import { homePath, listingPath, productPath, staticPath, targetPath, type Filter
 
 export const brandName = (b: string) => BRANDS[b]?.name || b;
 export const modelName = (m: string) => ALL_MODELS.get(m)?.name || m;
-export const stockOrigin = (lang: Lang, code: StockCountryCode) => countryName(lang, stockByCode(code)!.iso);
+export const stockOrigin = (lang: Lang, code: StockCountryCode | 'all') => code === 'all' ? (lang === 'en' ? 'All Stock Countries' : 'Global inventory') : countryName(lang, stockByCode(code)!.iso);
 export const stockLabel = (lang: Lang, code: StockCountryCode) => fmt(getMessages(lang).common.stockOf, { country: stockOrigin(lang, code) });
 export const vehicleName = (x: Vehicle) => `${brandName(x.brand)} ${x.modelName}`;
 
@@ -63,7 +63,7 @@ export function breadcrumbs(lang: Lang, r: Resolved): Crumb[] {
   const c: Crumb[] = [home];
   if (target) c.push({ name: countryName(lang, target.iso), href: targetPath(lang, target) });
   const steps: Scope[] = [];
-  const base: Scope = { stock: scope.stock, filters: {} };
+  const base: Scope = { stock: scope.stock, owner: scope.owner, filters: {} };
   steps.push({ ...base });
   if (scope.condition) steps.push({ ...base, condition: scope.condition });
   if (scope.type) steps.push({ ...base, condition: scope.condition, type: scope.type });
@@ -87,7 +87,8 @@ export function breadcrumbs(lang: Lang, r: Resolved): Crumb[] {
 
 function crumbName(lang: Lang, s: Scope, prev?: Scope): string {
   const t = getMessages(lang);
-  if (!prev) return stockLabel(lang, s.stock);
+  if (!prev) return s.stock === 'all' ? 'All Stock' : stockLabel(lang, s.stock);
+  if (s.owner && !prev.owner) return s.owner === 'uml' ? 'Universal Motors Stock' : 'Dealer Stock';
   if (s.condition && !prev.condition) return t.conditions[s.condition];
   if (s.type && !prev.type) return t.types[s.type];
   if (s.brand && !prev.brand) return brandName(s.brand);
