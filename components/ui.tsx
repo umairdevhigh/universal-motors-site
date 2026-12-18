@@ -83,7 +83,7 @@ const LISTING_PHOTOS: Record<string, string> = {
 const rates = Object.fromEntries(Object.entries(CURRENCIES).map(([k, v]) => [k, { rate: v.rate, symbol: v.symbol, digits: v.digits }]));
 
 export function stockOptionsAll(lang: Lang) {
-  const all = { code: 'all', iso: undefined as string | undefined, label: PREF_TEXT[lang].allStock, href: homePath(lang), count: VEHICLES.filter((x) => x.status !== 'sold').length };
+  const all = { code: 'all', iso: undefined as string | undefined, label: PREF_TEXT[lang].allStock, href: listingPath(lang, { stock: 'all', filters: {} }), count: VEHICLES.filter((x) => x.status !== 'sold').length };
   return [all, ...stockOptions(lang)];
 }
 
@@ -150,7 +150,7 @@ function Header({ lang, r, stock, dest }: { lang: Lang; r: Resolved; stock: stri
       <nav className="nav" aria-label="Main">
         <div className="wrap nav__in">
           <a href={homePath(lang)}>{e.nav2.home}</a>
-          <a href={listingPath(lang, { stock: navStock, condition: 'used', type: 'cars', filters: {} })} className="nav__hl">{e.nav2.inventory}</a>
+          <a href={listingPath(lang, { stock: 'all', filters: {} })} className="nav__hl">{e.nav2.inventory}</a>
           <a href={listingPath(lang, { stock: 'japan', condition: 'used', type: 'trucks', filters: {} })}>{t.nav.trucks}</a>
           <a href={listingPath(lang, { stock: 'china', condition: 'used', type: 'machinery', filters: {} })}>{t.nav.machinery}</a>
           <a href={`${homePath(lang)}#destinations`}>{t.nav.destinations}</a>
