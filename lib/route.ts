@@ -4,7 +4,7 @@
 // [Root][Language][Target Country][Stock Country][Condition][Type][Brand][Body Type]
 //   then option filters in fixed order: steering, transmission, drivetrain, fuel, colour, model,
 //   then range filters: year, engine, mileage
-// Product: [Root][Language][Stock Country][Condition][Type][Brand][Body Type][Product Name][StockID]
+// Product: [Root][Language][Stock Country][Owner][Condition][Type][Brand][Body Type][Product Name][StockID]
 
 import { LANGS, type Lang, isLang } from './config';
 import {
@@ -92,7 +92,8 @@ export function listingPath(lang: Lang, scope: Scope, target?: TargetCountry | s
   return `${langPrefix(lang)}${t}/${scopeSegments(scope).join('/')}/`;
 }
 export function productPath(lang: Lang, x: Vehicle) {
-  return `${langPrefix(lang)}/${stockByCode(x.stockCountry)!.slug}/${x.condition}/${x.type}/${x.brand}/${x.body}/${productSlug(x)}/${x.stockId.toLowerCase()}/`;
+  const owner: StockOwner = x.stockOwner || 'uml';
+  return `${langPrefix(lang)}/${stockByCode(x.stockCountry)!.slug}/${owner}/${x.condition}/${x.type}/${x.brand}/${x.body}/${productSlug(x)}/${x.stockId.toLowerCase()}/`;
 }
 export function vehicleScope(x: Vehicle, depth: 'stock' | 'condition' | 'type' | 'brand' | 'body' | 'model'): Scope {
   const order = ['stock', 'condition', 'type', 'brand', 'body', 'model'];
