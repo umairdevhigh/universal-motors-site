@@ -7,7 +7,7 @@ import { homePath, listingPath, productPath, staticPath, targetPath, type Filter
 export const brandName = (b: string) => BRANDS[b]?.name || b;
 export const modelName = (m: string) => ALL_MODELS.get(m)?.name || m;
 export const stockOrigin = (lang: Lang, code: StockCountryCode | 'all') => code === 'all' ? (lang === 'en' ? 'All Stock Countries' : 'Global inventory') : countryName(lang, stockByCode(code)!.iso);
-export const stockLabel = (lang: Lang, code: StockCountryCode) => fmt(getMessages(lang).common.stockOf, { country: stockOrigin(lang, code) });
+export const stockLabel = (lang: Lang, code: StockCountryCode | 'all') => code === 'all' ? stockOrigin(lang, code) : fmt(getMessages(lang).common.stockOf, { country: stockOrigin(lang, code) });
 export const vehicleName = (x: Vehicle) => `${brandName(x.brand)} ${x.modelName}`;
 
 export function filterValueLabel(lang: Lang, key: string, v: string | Range): string {
