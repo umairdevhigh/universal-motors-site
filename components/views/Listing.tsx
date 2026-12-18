@@ -51,7 +51,7 @@ export function ListingView({ lang, r, dest }: { lang: Lang; r: L; dest?: Target
 
   // ----- facets (each value is a real folder URL, only offered when it has stock)
   const facets: { key: string; title: string; opts: { label: string; href: string; count: number }[] }[] = [];
-  if (!scope.condition) facets.push({ key: 'condition', title: '', opts: CONDITIONS.filter((c) => VEHICLES.some((x) => x.condition === c && x.stockCountry === scope.stock)).map((c) => ({ label: t.conditions[c], href: link({ ...scope, condition: c }), count: items.length })) });
+  if (!scope.condition) facets.push({ key: 'condition', title: '', opts: CONDITIONS.filter((c) => items.some((x) => x.condition === c)).map((c) => ({ label: t.conditions[c], href: link({ ...scope, condition: c }), count: items.filter((x) => x.condition === c).length })) });
   else if (!scope.type) {
     facets.push({ key: 'type', title: '', opts: TYPES.map((ty) => ({ label: t.types[ty], href: link({ ...scope, type: ty }), count: items.filter((x) => x.type === ty).length })).filter((o) => o.count) });
   } else {
@@ -114,8 +114,14 @@ export function ListingView({ lang, r, dest }: { lang: Lang; r: L; dest?: Target
           </p>
           {eff && <p className="note">{fmt(t.listing.allowedNote, { count: items.length, total: totalNoTarget, target: countryName(lang, eff.iso) })}</p>}
         </header>
+        <nav className="stockbar" aria-label="Stock owner">
+          {([{ owner: undefined, label: 'All owners' }, { owner: 'uml' as const, label: 'Universal Motors' }, { owner: 'dealers' as const, label: 'Dealers' }]).map((o) => {
+            const count = listVehicles({ ...scope, owner: o.owner, condition: undefined, type: undefined, brand: undefined, body: undefined, filters: {} }, target).length;
+            return count ? <a key={o.owner || 'all'} className={`stockbtn${scope.owner === o.owner ? ' is-active' : ''}`} href={listingPath(lang, { ...scope, owner: o.owner, condition: undefined, type: undefined, brand: undefined, body: undefined, filters: {} }, target)}>{o.label}<span className="stockbtn__n">{numberFmt(lang, count)}</span></a> : null;
+          })}
+        </nav>
         {(() => {
-          const sw = stockSwitch(lang, target, { condition: scope.condition, type: scope.type });
+          const sw = scope.stock === 'all' ? [] : stockSwitch(lang, target, { condition: scope.condition, type: scope.type });
           return sw.length > 1 ? (
             <nav className="stockbar" aria-label={t.selectors.stockCountry}>
               {sw.map((o) => (
