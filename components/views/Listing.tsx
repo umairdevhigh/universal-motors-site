@@ -121,8 +121,8 @@ export function ListingView({ lang, r, dest }: { lang: Lang; r: L; dest?: Target
           })}
         </nav>
         {(() => {
-          const sw = scope.stock === 'all' ? [] : stockSwitch(lang, target, { condition: scope.condition, type: scope.type });
-          return sw.length > 1 ? (
+          const sw = stockSwitch(lang, target, { condition: scope.condition, type: scope.type, owner: scope.owner });
+          return sw.length > 0 ? (
             <nav className="stockbar" aria-label={t.selectors.stockCountry}>
               {sw.map((o) => (
                 <a key={o.code} href={o.href} className={`stockbtn${o.code === scope.stock ? ' is-active' : ''}`} aria-current={o.code === scope.stock ? 'page' : undefined}>
