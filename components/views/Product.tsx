@@ -102,7 +102,7 @@ export function ProductView({ lang, r }: { lang: Lang; r: P }) {
             {x.demo && <p className="note">{t.product.sampleNote}</p>}
           </div>
           <div className="product__info">
-            <p className="eyebrow">{stockOrigin(lang, x.stockCountry)} · {(t.bodies as Record<string, string>)[x.body]}</p>
+            <p className="eyebrow">{stockOrigin(lang, x.stockCountry)} · {(t.bodies as Record<string, string>)[x.body]}{x.stockOwner === 'dealers' ? ' · Dealer Stock' : ''}</p>
             <h1>{name} {x.year}</h1>
             <div className="product__id"><code>{x.stockId}</code><CopyButton text={x.stockId} label={t.product.copy} done={t.product.copied} /><SaveButton item={saveItem} t={ex.card} className="save--lg" /></div>
             <div className="product__price">
