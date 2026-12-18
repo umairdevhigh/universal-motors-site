@@ -215,7 +215,7 @@ function resolveLadder(lang: Lang, segs: string[], target: TargetCountry | undef
     // Rule 2: product name without its stock ID → 301 to the model page
     const pn = /^([a-z0-9-]+)-(\d{4})$/.exec(rest[k]);
     if (pn && k === rest.length - 1) {
-      const hit = VEHICLES.find((x) => `${x.brand}-${x.model}` === pn[1] && x.stockCountry === scope.stock && (!scope.type || x.type === scope.type));
+      const hit = VEHICLES.find((x) => `${x.brand}-${x.model}` === pn[1] && (scope.stock === 'all' || x.stockCountry === scope.stock) && (!scope.owner || x.stockOwner === scope.owner) && (!scope.type || x.type === scope.type));
       if (hit) {
         const ms: Scope = { ...vehicleScope(hit, 'model') };
         return { kind: 'redirect', to: listingPath(lang, ms, target) };
