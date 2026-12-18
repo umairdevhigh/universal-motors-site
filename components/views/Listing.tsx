@@ -10,6 +10,7 @@ import { VEHICLES, type Vehicle } from '@/data/vehicles';
 import { Breadcrumbs, ItemListLd, VehicleGrid } from '../ui';
 import { stockSwitch } from './shared';
 import { stockLabel } from '@/lib/labels';
+import { PREF_TEXT } from '@/lib/prefsText';
 
 type L = Extract<Resolved, { kind: 'listing' }>;
 
@@ -126,7 +127,7 @@ export function ListingView({ lang, r, dest }: { lang: Lang; r: L; dest?: Target
             <nav className="stockbar" aria-label={t.selectors.stockCountry}>
               {sw.map((o) => (
                 <a key={o.code} href={o.href} className={`stockbtn${o.code === scope.stock ? ' is-active' : ''}`} aria-current={o.code === scope.stock ? 'page' : undefined}>
-                  <span className="stockbtn__name"><Flag iso={stockByCode(o.code)!.iso} />{stockLabel(lang, o.code as never)}</span>
+                  <span className="stockbtn__name">{o.code === "all" ? <strong>🌐 {PREF_TEXT[lang].allStock}</strong> : <><Flag iso={stockByCode(o.code)!.iso} />{stockLabel(lang, o.code)}</>}</span>
                   <span className="stockbtn__n">{numberFmt(lang, o.count)}</span>
                 </a>
               ))}
