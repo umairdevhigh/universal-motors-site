@@ -102,6 +102,7 @@ async function fetchVehicle(path) {
   const status = car.purchasedBy ? "sold" : car.isReserved ? "reserved" : car.isActive === false ? "sold" : "available";
   const item = {
     stockId: car.stockCode,
+    stockOwner: /it'?s\s+a\s+dealer\s+stock/i.test(page.replace(/<[^>]*>/g, ' ')) ? 'dealers' : 'uml',
     legacyId: Number(path.split("/").pop()),
     type,
     stockCountry: country[location] || "japan",
@@ -170,6 +171,7 @@ for (const sourceHtml of sourcePages) {
     const status = car.purchasedBy ? 'sold' : car.isReserved ? 'reserved' : car.isActive === false ? 'sold' : 'available';
     const item = {
       stockId,
+      stockOwner: /it'?s\s+a\s+dealer\s+stock/i.test(sourceHtml.slice(Math.max(0, start - 3000), Math.min(sourceHtml.length, end + 3000)).replace(/<[^>]*>/g, ' ')) ? 'dealers' : 'uml',
       type,
       stockCountry: country[location] || 'japan',
       condition: String(car.conditionType).toLowerCase() === 'new' ? 'new' : 'used',
