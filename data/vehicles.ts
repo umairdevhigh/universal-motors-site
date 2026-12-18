@@ -34,7 +34,7 @@ export interface Vehicle {
   demo?: boolean;
 }
 
-type V = Omit<Vehicle, 'condition' | 'drivetrain' | 'addedAt'> & { drivetrain?: Drivetrain; addedAt?: string };
+type V = Omit<Vehicle, 'condition' | 'drivetrain' | 'addedAt' | 'stockOwner'> & { drivetrain?: Drivetrain; addedAt?: string };
 const v = (x: V): Vehicle => ({ condition: 'used', drivetrain: '2wd', stockOwner: 'uml', addedAt: '2026-11-20', ...x });
 
 // ---------- The 34 listings of the approved reference marketplace (14 Dec 2026). Legacy IDs from its detail links.
