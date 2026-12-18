@@ -21,10 +21,11 @@ export function stockSwitch(lang: Lang, target: TargetCountry | undefined, keep:
     const all = listVehicles({ stock: s.code, owner: keep.owner, filters: {} }, target);
     if (!all.length) return null;
     const tryScopes: Scope[] = [];
-    const cond = keep.condition || (all.some((x) => x.condition === 'used') ? 'used' : 'new');
-    const type = keep.type || (preferCars ? 'cars' : undefined);
-    if (type) tryScopes.push({ stock: s.code, owner: keep.owner, condition: cond, type, filters: {} });
-    tryScopes.push({ stock: s.code, owner: keep.owner, condition: cond, filters: {} }, { stock: s.code, owner: keep.owner, filters: {} });
+    if (keep.condition) {
+      if (keep.type) tryScopes.push({ stock: s.code, owner: keep.owner, condition: keep.condition, type: keep.type, filters: {} });
+      tryScopes.push({ stock: s.code, owner: keep.owner, condition: keep.condition, filters: {} });
+    }
+    tryScopes.push({ stock: s.code, owner: keep.owner, filters: {} });
     const sc = tryScopes.find((x) => listVehicles(x, target).length) || tryScopes[tryScopes.length - 1];
     return { code: s.code, count: all.length, href: listingPath(lang, sc, target) };
   }).filter(Boolean) as { code: string; count: number; href: string }[];
