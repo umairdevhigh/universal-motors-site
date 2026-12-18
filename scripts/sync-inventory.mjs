@@ -16,7 +16,52 @@ const sitemapLinks = [...sitemapText.matchAll(/<loc>(.*?)<\/loc>/g)]
     try { return new URL(m[1].trim()).pathname; } catch { return ""; }
   })
   .filter((path) => /\/(?:cars|trucks|machinery)\/\d+$/.test(path));
-const hrefs = [...new Set([...sitemapLinks, ...homepageLinks])];
+const categoryUrls = [
+  "/global/results/toyota/cars?makeID=1",
+  "/global/results/ford/cars?makeID=18",
+  "/global/results/honda/cars?makeID=3",
+  "/global/results/nissan/cars?makeID=2",
+  "/global/results/isuzu/cars?makeID=69",
+  "/global/results/mitsubishi/cars?makeID=4",
+  "/global/results/mercedes-benz/cars?makeID=27",
+  "/global/results/bmw/cars?makeID=12",
+  "/global/results/mazda/cars?makeID=16",
+  "/global/results/byd/cars?makeID=103",
+  "/global/results/CN/cars?countryID=36",
+  "/global/results/JP/cars?countryID=84",
+  "/global/results/TH/cars?countryID=174",
+  "/global/results/AE/cars?countryID=185",
+  "/global/results/SG/cars?countryID=157",
+  "/global/results/isuzu/trucks?makeID=8",
+  "/global/results/howo/trucks?makeID=25",
+  "/global/results/hino/trucks?makeID=10",
+  "/global/results/JP/trucks?countryID=84",
+  "/global/results/CN/trucks?countryID=36",
+  "/global/results/AE/trucks?countryID=185",
+  "/global/results/CN/machinery?countryID=36"
+];
+const categoryPages = [];
+for (let i = 0; i < categoryUrls.length; i += 5) {
+  const batch = await Promise.allSettled(categoryUrls.slice(i, i + 5).map(async (path) => {
+    const response = await fetch(new URL(path, origin), { headers, signal: AbortSignal.timeout(30000) });
+    if (!response.ok) throw new Error(path + ": HTTP " + response.status);
+    return { path, html: await response.text() };
+  }));
+  for (const result of batch) {
+    if (result.status === "fulfilled") categoryPages.push(result.value);
+    else console.warn("Category source skipped: " + String(result.reason));
+  }
+}
+const sourcePages = [html, ...categoryPages.map((page) => page.html)];
+const discoveredDetailLinks = sourcePages.flatMap((sourceHtml) =>
+  [...sourceHtml.matchAll(/href=["']([^"']*\/(?:cars|trucks|machinery)\/\d+)(?:\?[^"']*)?["']/g)]
+    .map((m) => {
+      try { return new URL(m[1].replace(/&amp;/g, "&"), origin).pathname; } catch { return ""; }
+    })
+    .filter(Boolean)
+);
+console.log("Universal Motors category sources fetched: " + categoryPages.length + "/" + categoryUrls.length + ".");
+const hrefs = [...new Set([...sitemapLinks, ...homepageLinks, ...discoveredDetailLinks])];
 if (hrefs.length < 10) {
   console.warn("Inventory sync skipped: too few published product URLs (" + hrefs.length + "). Keeping last generated snapshot.");
   process.exit(0);
@@ -102,13 +147,14 @@ const embeddedStart = '{\\\"stockId\\\":';
 const embeddedNext = '},{\\\"stockId\\\":';
 const knownStockIds = new Set(records.map((r) => r.stockId));
 let embeddedImported = 0;
-for (const match of html.matchAll(/stockCode/g)) {
+for (const sourceHtml of sourcePages) {
+  for (const match of sourceHtml.matchAll(/stockCode/g)) {
   const index = match.index ?? -1;
   if (index < 0) continue;
-  const start = html.lastIndexOf(embeddedStart, index);
+  const start = sourceHtml.lastIndexOf(embeddedStart, index);
   if (start < 0) continue;
-  const next = html.indexOf(embeddedNext, index);
-  const arrayEnd = html.indexOf('}]', index);
+  const next = sourceHtml.indexOf(embeddedNext, index);
+  const arrayEnd = sourceHtml.indexOf('}]', index);
   const end = next >= 0 && (arrayEnd < 0 || next < arrayEnd) ? next + 1 : arrayEnd >= 0 ? arrayEnd + 1 : -1;
   if (end <= start) continue;
   try {
@@ -155,8 +201,9 @@ for (const match of html.matchAll(/stockCode/g)) {
   } catch {
     // Ignore non-record stockCode occurrences and malformed embedded fragments.
   }
+  }
 }
-console.log("Universal Motors embedded payload: " + embeddedImported + " additional products imported.");
+console.log("Universal Motors embedded payloads: " + embeddedImported + " additional products imported across homepage and category pages.");
 
 const failures = failed.length;
 const unique = [...new Map(records.map((r) => [r.stockId, r])).values()];
