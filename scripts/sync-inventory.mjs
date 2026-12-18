@@ -158,7 +158,7 @@ for (const sourceHtml of sourcePages) {
   const end = next >= 0 && (arrayEnd < 0 || next < arrayEnd) ? next + 1 : arrayEnd >= 0 ? arrayEnd + 1 : -1;
   if (end <= start) continue;
   try {
-    const raw = html.slice(start, end);
+    const raw = sourceHtml.slice(start, end);
     const car = JSON.parse(JSON.parse('"' + raw + '"'));
     const stockId = String(car.stockCode || '').trim();
     if (!/^(JP|AE|TH|SG|CN|KR|UK|US)D[CTM][0-9]{5}$/.test(stockId) || knownStockIds.has(stockId)) continue;
